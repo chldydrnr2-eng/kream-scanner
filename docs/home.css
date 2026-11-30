@@ -3,7 +3,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--panel:#141821;--ink:#e8eaf3;--sub:#9aa1b8;--line:#262b38;--brand:#8a9dff;--brand2:#a78bfa;--good:#4ade80;--soft:#1a1f33;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .in{max-width:1120px;margin:0 auto;padding:0 20px}
 /* 위 메뉴 */

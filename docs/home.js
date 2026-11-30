@@ -111,4 +111,43 @@
       await wait(4600);
     }, 300);
   }
+
+  // 6-2) 소개 영상: 보이면 소리 없이 재생, 벗어나면 멈춤 ('동작 줄이기'면 손으로 재생)
+  $$('video[data-auto]').forEach(function (v) {
+    if (RM || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }); }, { threshold: 0.35 }).observe(v);
+  });
+
+  // 7) 위 메뉴: 첫 화면(어두움)에서 내려가면 밝은 유리로
+  var top = document.querySelector('.top.dk');
+  if (top) { var tf = function () { top.classList.toggle('sc', window.scrollY > 24); }; window.addEventListener('scroll', tf, { passive: true }); tf(); }
+
+  // 8) 카드 손전등 · 첫 화면 카드 기울이기 (마우스가 있는 기기만)
+  if (!RM && window.matchMedia && matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointermove', function (e) {
+      var c = e.target && e.target.closest && e.target.closest('.card,.mini div,.plan,.st4 div'); if (!c) return;
+      var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+    var tilt = document.querySelector('.tilt'), hx = document.querySelector('.hx');
+    if (tilt && hx) {
+      hx.addEventListener('pointermove', function (e) { var r = tilt.getBoundingClientRect(), x = (e.clientX - (r.left + r.width / 2)) / r.width, y = (e.clientY - (r.top + r.height / 2)) / r.height; tilt.style.setProperty('--ry', (-7 + x * 10).toFixed(2) + 'deg'); tilt.style.setProperty('--rx', (4 - y * 8).toFixed(2) + 'deg'); }, { passive: true });
+      hx.addEventListener('pointerleave', function () { tilt.style.removeProperty('--ry'); tilt.style.removeProperty('--rx'); });
+    }
+  }
+
+  // 9) 숫자 띠 세기
+  $$('[data-cnt]').forEach(function (el) { onSee(el, function () { count(el, +el.dataset.cnt, 1300, false, el.dataset.suf || ''); }, 0.5); });
+
+  // 10) 가격 비교 막대 · -53% 세기
+  var bars = document.getElementById('bars');
+  if (bars) {
+    var offEl = document.querySelector('[data-off]');
+    if (RM) { bars.classList.add('on'); }
+    else onSee(bars, function () {
+      bars.classList.add('on');
+      if (!offEl) return;
+      var v = +offEl.dataset.off, t0 = performance.now() + 500;
+      (function st() { var k = Math.max(0, Math.min(1, (performance.now() - t0) / 1100)); offEl.textContent = '-' + Math.round(v * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(st); })();
+    }, 0.4);
+  }
 })();
