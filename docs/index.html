@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>킥스캔 — 리셀 셀러를 위한 소싱 · 판매 자동화 프로그램</title>
-<meta name="description" content="매입처 세일을 모아 KREAM · POIZON 에 팔았을 때 남는 돈을 사이즈마다 계산하고, 입찰 · 재고 · 장부까지 한 프로그램에서. 윈도우 PC 프로그램 + 휴대폰 현장 앱.">
+<meta name="description" content="매입처 세일을 모아 KREAM · POIZON 에 팔았을 때 남는 돈을 사이즈마다 계산하고, 입찰 · 재고 · 장부까지 한 프로그램에서. 윈도우 PC 프로그램 + 휴대폰 현장 스캔 앱.">
 <meta property="og:title" content="킥스캔 — 리셀 셀러를 위한 소싱 · 판매 자동화">
 <meta property="og:description" content="세일 목록에서 남는 상품만, 사이즈마다 수수료까지 빼고 보여 드립니다.">
 <meta property="og:type" content="website">
@@ -20,30 +20,33 @@
 </div></header>
 
 <main id="main">
-<section class="hero"><div class="in grid2">
+<section class="hero">
+<span class="blob a" aria-hidden="true"></span><span class="blob b" aria-hidden="true"></span>
+<div class="in grid2">
   <div>
-    <span class="eyebrow">리셀 셀러를 위한 윈도우 프로그램</span>
-    <h1>세일 목록에서<br><em>남는 상품만</em> 골라 드립니다</h1>
-    <p class="lead">매입처 50곳이 넘는 세일을 모아 KREAM · POIZON 에 팔았을 때 남는 돈을 사이즈마다 계산합니다. 입찰 · 재고 · 장부까지 한 프로그램에서.</p>
-    <div class="cta"><a class="btn big" href="download/">무료로 내려받기</a><a class="btn big ghost" href="pricing/">요금 보기</a></div>
-    <p class="note">윈도우 10 이상 · 이용권은 30일 17,900원부터</p>
+    <span class="eyebrow" data-rv>리셀 셀러를 위한 윈도우 프로그램 + 현장 스캔 앱</span>
+    <h1 data-rv style="--d:.08s">세일 목록에서<br><em>남는 상품만</em> 골라 드립니다</h1>
+    <p class="lead" data-rv style="--d:.16s">매입처 50곳이 넘는 세일을 모아 KREAM · POIZON 에 팔았을 때 남는 돈을 사이즈마다 계산합니다. 품절 사이즈는 빼고, 입찰 · 재고 · 장부까지 한 프로그램에서.</p>
+    <div class="cta" data-rv style="--d:.24s"><a class="btn big" href="download/">내려받기</a><a class="btn big ghost" href="pricing/">요금 보기</a></div>
+    <p class="note" data-rv style="--d:.3s">윈도우 10 이상 · 이용권은 30일 99,000원부터</p>
   </div>
-  <div class="demo" aria-label="소싱 결과 예시">
-    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;소싱 결과 · 수익 상품<small>예시 화면</small></div>
+  <div class="demo" id="heroDemo" aria-label="소싱 결과 예시" data-rv style="--d:.2s">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;상품 소싱<small>예시 화면</small></div>
+    <div class="pg"><span class="pg-l">완료 · 수익 사이즈 3개</span><b><i></i></b></div>
     <div class="head"><b>러닝화 A · 블랙</b><span>매입처 B몰 · 쿠폰 반영 매입가 89,000원</span></div>
     <div class="scroll"><table>
       <thead><tr><th>사이즈</th><th>매입처 재고</th><th>KREAM 30일 거래</th><th>판매가</th><th>예상 수익</th></tr></thead>
       <tbody>
-        <tr><td>250</td><td>3개</td><td>14건</td><td>139,000</td><td class="plus">+31,400</td></tr>
-        <tr><td>260</td><td>2개</td><td>21건</td><td>142,000</td><td class="plus">+34,200</td></tr>
-        <tr><td>270</td><td><span class="tag no">품절</span></td><td>9건</td><td>145,000</td><td class="out">+37,000</td></tr>
-        <tr><td>280</td><td>1개</td><td>6건</td><td>131,000</td><td class="plus">+23,900</td></tr>
+        <tr data-stock="3개" data-profit="31400"><td>250</td><td data-st>3개</td><td>14건</td><td>139,000</td><td data-pf>+31,400</td></tr>
+        <tr data-stock="2개" data-profit="34200"><td>260</td><td data-st>2개</td><td>21건</td><td>142,000</td><td data-pf>+34,200</td></tr>
+        <tr data-stock="0" data-profit="37000" data-out="1"><td>270</td><td data-st><span class="tag no">품절</span></td><td>9건</td><td>145,000</td><td data-pf>+37,000</td></tr>
+        <tr data-stock="1개" data-profit="23900"><td>280</td><td data-st>1개</td><td>6건</td><td>131,000</td><td data-pf>+23,900</td></tr>
       </tbody>
     </table></div>
     <div class="foot">품절 사이즈는 빼고, 수수료 · 배송비를 뺀 뒤 남는 돈으로 보여 드려요.</div>
   </div>
 </div>
-<div class="in"><div class="steps">
+<div class="in"><div class="steps" data-rv style="--d:.3s">
   <div><i>1</i><b>모으기</b>매입처 세일 목록 · 쿠폰가를 자동으로</div>
   <div><i>2</i><b>판정하기</b>KREAM · POIZON 시세와 사이즈별 재고로</div>
   <div><i>3</i><b>팔기</b>입찰 걸기 · 가격 맞추기 · 내리기까지</div>
@@ -51,7 +54,7 @@
 </section>
 
 <section id="sourcing"><div class="in grid2">
-  <div>
+  <div data-rv>
     <span class="eyebrow">소싱</span>
     <h2>세일은 많고, 남는 건 몇 개뿐입니다</h2>
     <p class="lead">[지금 실행]을 누르면 매입처 세일 목록을 돌며 품번을 모으고, 같은 상품의 KREAM 거래와 POIZON 가격을 찾아 맞춥니다.</p>
@@ -62,45 +65,59 @@
       <li><div><b>최저가에 팔아도 남는 상품</b><span>한 달 사이 가장 싸게 팔린 값으로도 남는 상품만 따로 걸러 볼 수 있어요.</span></div></li>
     </ul>
   </div>
-  <div class="demo" aria-label="손익 계산 예시">
+  <div class="demo" id="calcDemo" aria-label="손익 계산 예시" data-rv style="--d:.12s">
     <div class="bar">한 켤레 손익 <span class="ex">예시</span><small>KREAM 판매 기준</small></div>
     <div class="rows" style="padding-top:14px">
       <div class="row"><span>매입처 판매가</span><span>109,000원</span></div>
       <div class="row"><span>쿠폰 · 혜택 할인</span><span>− 20,000원</span></div>
       <div class="row"><span>KREAM 판매가 (최저가보다 1,000원 낮게)</span><span>142,000원</span></div>
       <div class="row"><span>판매 수수료 · 배송비</span><span>− 18,800원</span></div>
-      <div class="row sum"><span>남는 돈</span><span class="plus" style="color:var(--good)">+34,200원</span></div>
+      <div class="row sum"><span>남는 돈</span><span style="color:var(--good)" data-sum="34200">+34,200원</span></div>
     </div>
     <div class="foot">수수료는 KREAM · POIZON 규칙대로 계산하고, 내 등급 할인 · 앱 쿠폰은 처음 한 번만 넣어 두면 돼요.</div>
   </div>
 </div></section>
 
 <section id="selling"><div class="in">
-  <span class="eyebrow">판매</span>
-  <h2>판매는 걸어 두기만 하세요</h2>
-  <p class="lead">KREAM 입찰과 POIZON 판매를 킥스캔에서 걸고, 가격 맞추기와 내리기는 정해 둔 규칙대로 알아서 합니다.</p>
-  <div class="cards">
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>입찰가 자동 맞추기</h3><p>더 싼 입찰이 들어오면 내가 정한 최저가까지 따라 내려요.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg></div><h3>POIZON 판매 등록</h3><p>판매가를 비우면 최저가보다 1,000원 낮게, 손해면 올리지 않아요.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div><h3>공매도 자동 내림</h3><p>매입처가 품절되면 판매를 내리고, 다시 들어오면 같은 값으로 올려요.</p></div>
-    <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><h3>휴가 모드</h3><p>켜면 판매를 한꺼번에 내리고, 끄면 같은 값으로 다시 올려요.</p></div>
+  <div data-rv>
+    <span class="eyebrow">판매</span>
+    <h2>판매는 걸어 두기만 하세요</h2>
+    <p class="lead">KREAM 입찰과 POIZON 판매를 킥스캔에서 걸고, 가격 맞추기와 내리기는 정해 둔 규칙대로 알아서 합니다.</p>
+  </div>
+  <div class="grid2" style="margin-top:36px;align-items:start">
+    <div class="demo" id="sellLog" aria-label="판매 자동화 기록 예시" data-rv>
+      <div class="bar">판매 자동화 기록 <span class="ex">예시</span><span class="live">자동 실행 중</span></div>
+      <ul class="log">
+        <li><time>09:12</time><div><b><span class="k">KREAM</span>입찰가 따라 내림</b><span>더 싼 입찰 141,000원 → 내 입찰 140,000원 (최저 138,000원까지만)</span></div></li>
+        <li><time>10:40</time><div><b><span class="k p">POIZON</span>판매 등록</b><span>최저가 152,000원보다 1,000원 낮게 151,000원 — 정산이 매입가보다 높을 때만</span></div></li>
+        <li><time>13:05</time><div><b><span class="k d">공매도</span>매입처 품절 → 판매 내림</b><span>무신사 260 재고 0 — KREAM 입찰을 내렸어요</span></div></li>
+        <li><time>15:30</time><div><b><span class="k d">공매도</span>재입고 → 다시 올림</b><span>무신사 260 재고 3 — 같은 값 142,000원으로 다시 걸었어요</span></div></li>
+        <li><time>18:00</time><div><b><span class="k">휴가 모드</span>판매 9건 한꺼번에 내림</b><span>끄면 같은 값으로 다시 올려요</span></div></li>
+      </ul>
+    </div>
+    <div class="cards c2">
+      <div class="card" data-rv><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><h3>입찰가 자동 맞추기</h3><p>더 싼 입찰이 들어오면 내가 정한 최저가까지 따라 내려요.</p></div>
+      <div class="card" data-rv style="--d:.08s"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg></div><h3>POIZON 판매 등록</h3><p>판매가를 비우면 최저가보다 1,000원 낮게, 손해면 올리지 않아요.</p></div>
+      <div class="card" data-rv style="--d:.16s"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></div><h3>공매도 자동 내림</h3><p>매입처가 품절되면 판매를 내리고, 다시 들어오면 같은 값으로 올려요.</p></div>
+      <div class="card" data-rv style="--d:.24s"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><h3>휴가 모드</h3><p>켜면 판매를 한꺼번에 내리고, 끄면 같은 값으로 다시 올려요.</p></div>
+    </div>
   </div>
 </div></section>
 
 <section id="stock"><div class="in grid2">
-  <div class="demo" aria-label="재고 예시">
+  <div class="demo" aria-label="재고 예시" data-rv>
     <div class="bar">재고 · 반품 기한 <span class="ex">예시</span></div>
     <div class="scroll"><table>
       <thead><tr><th>상품</th><th>매입처</th><th>상태</th><th>반품 기한</th></tr></thead>
       <tbody>
         <tr><td>러닝화 A · 260</td><td>나이키</td><td><span class="tag">입고 예정</span></td><td>D-12</td></tr>
-        <tr><td>스니커즈 C · 245</td><td>무신사</td><td><span class="tag">KREAM 판매 중</span></td><td>D-4</td></tr>
+        <tr><td>스니커즈 C · 245</td><td>무신사</td><td><span class="tag">KREAM 판매 중</span></td><td><span class="tag no">D-4</span></td></tr>
         <tr><td>후드 D · L</td><td>매장</td><td><span class="tag">보관 판매</span></td><td>–</td></tr>
       </tbody>
     </table></div>
     <div class="foot">주문을 불러오면 입고 예정 · 결제 금액 · 반품 기한이 자동으로 채워져요.</div>
   </div>
-  <div>
+  <div data-rv style="--d:.12s">
     <span class="eyebrow">재고 · 장부</span>
     <h2>산 것부터 정산까지, 기록은 하나</h2>
     <p class="lead">매입처 주문을 불러오면 재고에 들어가고, 팔리면 장부에 남습니다. 손으로 옮겨 적을 일이 없습니다.</p>
@@ -114,8 +131,8 @@
 </div></section>
 
 <section id="phone"><div class="in grid2">
-  <div>
-    <span class="eyebrow">현장 앱 (휴대폰)</span>
+  <div data-rv>
+    <span class="eyebrow">현장 스캔 앱 (휴대폰)</span>
     <h2>매장에서는 바코드만 찍으세요</h2>
     <p class="lead">오늘 매장 할인율을 한 번 넣고 태그 바코드를 찍으면, 사이즈마다 남는 돈이 바로 나옵니다. 앱 설치 없이 휴대폰 브라우저에서 홈 화면에 추가해 씁니다.</p>
     <ul class="points">
@@ -123,43 +140,60 @@
       <li><div><b>오늘 살 것</b><span>PC 소싱에서 고른 상품을 폰에서 열어 결제만 하면 돼요.</span></div></li>
       <li><div><b>발매 알림</b><span>응모 · 선착순 발매 소식을 폰 알림으로 받아요.</span></div></li>
     </ul>
-    <p class="note">시세 조회는 켜져 있는 PC 킥스캔이 대신 해요. PC 가 꺼져 있으면 알려 드려요.</p>
+    <p class="note">현장 스캔 앱은 Basic · VIP 이용권에 들어 있어요. 시세 조회는 켜져 있는 PC 킥스캔이 대신 해요.</p>
   </div>
-  <div class="demo" aria-label="현장 앱 판정 예시" style="max-width:380px;justify-self:center;width:100%">
-    <div class="bar">킥스캔 현장 <span class="ex">예시</span><small>오늘 할인 40%</small></div>
-    <div class="head"><b>러닝화 A · 블랙</b><span>태그가 149,000원 → 매입가 89,400원</span></div>
-    <table>
-      <thead><tr><th>사이즈</th><th>30일 거래</th><th>예상 수익</th></tr></thead>
-      <tbody>
-        <tr><td>250</td><td>14건</td><td class="plus">+31,000</td></tr>
-        <tr><td>260</td><td>21건</td><td class="plus">+33,800</td></tr>
-        <tr><td>270</td><td>9건</td><td class="plus">+36,600</td></tr>
-      </tbody>
-    </table>
-    <div class="foot" style="display:flex;gap:8px"><span class="btn sm" style="flex:1">매입 등록</span><span class="btn sm ghost" style="flex:1">다시 스캔</span></div>
+  <div data-rv style="--d:.12s">
+    <div class="phone" id="phoneDemo" aria-label="현장 스캔 앱 예시">
+      <div class="scr">
+        <span class="nt" aria-hidden="true"></span>
+        <div class="ph-top">킥스캔 현장<small>오늘 할인 40%</small></div>
+        <div class="cam">
+          <span class="fr"></span>
+          <div class="bc" aria-hidden="true"><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><em>8 801234 567890</em></div>
+          <span class="ln"></span><span class="ok"></span><span class="beep">삑 · 인식</span>
+        </div>
+        <p class="ph-hint">태그 바코드를 네모 안에 맞춰 주세요</p>
+        <div class="ph-res">
+          <b>러닝화 A · 블랙</b>
+          <span class="s">태그가 149,000원 → 매입가 89,400원</span>
+          <table>
+            <thead><tr><th>사이즈</th><th>30일 거래</th><th>예상 수익</th></tr></thead>
+            <tbody>
+              <tr><td>250</td><td>14건</td><td data-pf="31000">+31,000</td></tr>
+              <tr><td>260</td><td>21건</td><td data-pf="33800">+33,800</td></tr>
+              <tr><td>270</td><td>9건</td><td data-pf="36600">+36,600</td></tr>
+            </tbody>
+          </table>
+          <div class="bt"><span class="btn sm">매입 등록</span><span class="btn sm ghost">다시 스캔</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="text-align:center">예시 화면</p>
   </div>
 </div></section>
 
 <section><div class="in">
-  <span class="eyebrow">이것도, 킥스캔에서</span>
-  <h2>리셀에 쓰는 시간을 줄이는 기능들</h2>
+  <div data-rv>
+    <span class="eyebrow">이것도, 킥스캔에서</span>
+    <h2>리셀에 쓰는 시간을 줄이는 기능들</h2>
+  </div>
   <div class="mini">
-    <div><b>관심 상품 다시 확인</b><span>6시간마다 가격 · 재고가 바뀌면 알림</span></div>
-    <div><b>쇼핑몰 재고 조회</b><span>지원 쇼핑몰 26곳 사이즈별 재고 · 재입고 추적</span></div>
-    <div><b>KREAM 보관 판매</b><span>보관 판매 신청 · 우선 출고 관리</span></div>
-    <div><b>발송 · 정산</b><span>체결 · 발송할 것 · 정산 예정을 한눈에</span></div>
-    <div><b>내 상품 시세</b><span>가진 재고의 지금 시세와 마진</span></div>
-    <div><b>발매 정보</b><span>응모 · 선착순 발매 모아 보기</span></div>
-    <div><b>판매 알림</b><span>체결 · 품절 내림을 PC · 폰 알림으로</span></div>
-    <div><b>데이터 백업</b><span>PC 를 바꿔도 그대로 이어서</span></div>
+    <div data-rv><b>관심 상품 다시 확인</b><span>6시간마다 가격 · 재고가 바뀌면 알림</span></div>
+    <div data-rv style="--d:.05s"><b>쇼핑몰 재고 조회</b><span>지원 쇼핑몰 26곳 사이즈별 재고 · 재입고 추적</span></div>
+    <div data-rv style="--d:.1s"><b>KREAM 보관 판매</b><span>보관 판매 신청 · 우선 출고 관리</span></div>
+    <div data-rv style="--d:.15s"><b>발송 · 정산</b><span>체결 · 발송할 것 · 정산 예정을 한눈에</span></div>
+    <div data-rv><b>내 상품 시세</b><span>가진 재고의 지금 시세와 마진</span></div>
+    <div data-rv style="--d:.05s"><b>발매 정보</b><span>응모 · 선착순 발매 모아 보기</span></div>
+    <div data-rv style="--d:.1s"><b>판매 알림</b><span>체결 · 품절 내림을 PC · 폰 알림으로</span></div>
+    <div data-rv style="--d:.15s"><b>데이터 백업</b><span>PC 를 바꿔도 그대로 이어서</span></div>
   </div>
 </div></section>
 
 <section><div class="in">
-  <div class="end">
+  <div class="end" data-rv>
     <h2>다음 매입은 킥스캔으로 정하세요</h2>
-    <p>Basic 30일 17,900원 · PRO 34,900원 · VIP 44,900원 — 180일 · 365일권은 더 싸요.</p>
-    <div class="cta"><a class="btn big" href="download/">무료로 내려받기</a><a class="btn big ghost" href="pricing/">요금 자세히</a></div>
+    <p>Basic 30일 99,000원 · PRO 149,000원 · VIP 179,000원 — 180일 · 365일권은 더 싸요.</p>
+    <div class="cta"><a class="btn big" href="download/">내려받기</a><a class="btn big ghost" href="pricing/">요금 자세히</a></div>
   </div>
 </div></section>
 </main>
@@ -170,5 +204,6 @@
   <p style="margin:10px 0 0">KREAM · POIZON · 나이키 · 무신사 등은 각 회사의 상표이며, 킥스캔은 이 회사들과 관계가 없는 독립 프로그램입니다.</p>
 </div></div>
 <script src="site.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

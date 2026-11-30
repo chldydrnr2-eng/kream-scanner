@@ -229,6 +229,7 @@
     // 같은 품번을 6시간 안에 조회한 결과가 있으면 다시 쓰기
     var best = null; for (var id in DOC.job) { var j = DOC.job[id]; if (ckey(j.code) === ckey(code) && j.status === 'done' && Date.now() - (j.at || 0) < 6 * 3600e3 && (!best || j.at > best.at)) best = j; }
     if (best) { SC.job = best; K.render(); return; }
+    var pc0 = pcDoc(); if (pc0 && pc0.plan === 'pro') { SC.msg = 'PRO 이용권에는 현장 스캔 앱이 없어요 — Basic · VIP 이용권에서 쓸 수 있어요'; return K.render(); }   // 12/1 현장 스캔 앱은 Basic · VIP
     var id = 'q' + uid(); SC.job = { _id: id, code: code, status: 'wait', at: Date.now() };
     send([{ kind: 'job', id: id, data: { type: 'quote', code: code, name: it.name || '', status: 'wait', at: Date.now() } }]).catch(function () { SC.msg = '인터넷이 끊겨 있어요 — 연결되면 조회 요청을 보내요'; });
     SC.jobT = Date.now(); K.render(); poll();

@@ -18,8 +18,8 @@
 
 <main id="main">
 <section class="hero" style="padding-bottom:64px"><div class="in">
-  <span class="eyebrow">요금</span>
-  <h1 style="font-size:clamp(30px,4.2vw,44px)">쓰는 만큼 고르세요</h1>
+  <span class="eyebrow" data-rv>요금</span>
+  <h1 data-rv style="font-size:clamp(30px,4.2vw,44px);--d:.08s">쓰는 만큼 고르세요</h1>
   <p class="lead">금액은 모두 부가세 포함이에요. 기간을 길게 사면 180일 5% · 365일 10% 싸져요.</p>
   <div class="toggle" role="group" aria-label="이용 기간">
     <button type="button" data-days="30" aria-pressed="true">30일</button>
@@ -27,22 +27,22 @@
     <button type="button" data-days="365" aria-pressed="false">365일<small>10%</small></button>
   </div>
   <div class="plans">
-    <div class="plan">
-      <h3>Basic</h3><p class="for">KREAM 판매 · 재고관리</p>
-      <div class="price" data-plan="basic">17,900원<small>/ 30일</small></div><div class="per" data-per="basic"></div>
-      <ul><li>KREAM 입찰 · 자동 입찰 · 보관 · 발송 · 정산</li><li>재고관리 (입출고 · 입고 예정 · 반품 · 장부 · 부가세)</li><li>나이키 · 무신사 주문 불러오기</li><li class="no">소싱 · KREAM / POIZON 동시 분석</li><li class="no">쇼핑몰 재고 조회 · 재입고 추적</li></ul>
+    <div class="plan" data-rv>
+      <h3>Basic</h3><p class="for">KREAM · POIZON 판매 · 재고관리 · 현장 스캔 앱</p>
+      <div class="price" data-plan="basic">99,000원<small>/ 30일</small></div><div class="per" data-per="basic"></div>
+      <ul><li>KREAM 입찰 · 자동 입찰 · 보관 · 발송 · 정산</li><li>POIZON 판매 등록 · 공매도 자동 내림 · 휴가 모드</li><li>재고관리 (입출고 · 입고 예정 · 반품 · 장부 · 부가세)</li><li>휴대폰 현장 스캔 앱</li><li>나이키 · 무신사 주문 불러오기</li><li class="no">소싱 · KREAM / POIZON 동시 분석</li><li class="no">쇼핑몰 재고 조회 · 재입고 추적</li></ul>
       <a class="btn ghost" href="../download/">내려받고 시작하기</a>
     </div>
-    <div class="plan best">
+    <div class="plan best" data-rv style="--d:.08s">
       <h3>VIP</h3><p class="for">Basic + PRO 전부</p>
-      <div class="price" data-plan="vip">44,900원<small>/ 30일</small></div><div class="per" data-per="vip"></div>
-      <ul><li>KREAM 입찰 · 자동 입찰 · 보관 · 발송 · 정산</li><li>재고관리 (입출고 · 입고 예정 · 반품 · 장부 · 부가세)</li><li>나이키 · 무신사 주문 불러오기</li><li>소싱 · KREAM / POIZON 동시 분석</li><li>쇼핑몰 재고 조회 · 재입고 추적</li></ul>
+      <div class="price" data-plan="vip">179,000원<small>/ 30일</small></div><div class="per" data-per="vip"></div>
+      <ul><li>KREAM 입찰 · 자동 입찰 · 보관 · 발송 · 정산</li><li>POIZON 판매 등록 · 공매도 자동 내림 · 휴가 모드</li><li>재고관리 (입출고 · 입고 예정 · 반품 · 장부 · 부가세)</li><li>휴대폰 현장 스캔 앱</li><li>나이키 · 무신사 주문 불러오기</li><li>소싱 · KREAM / POIZON 동시 분석</li><li>쇼핑몰 재고 조회 · 재입고 추적</li></ul>
       <a class="btn" href="../download/">내려받고 시작하기</a>
     </div>
-    <div class="plan">
+    <div class="plan" data-rv style="--d:.16s">
       <h3>PRO</h3><p class="for">소싱 자동화</p>
-      <div class="price" data-plan="pro">34,900원<small>/ 30일</small></div><div class="per" data-per="pro"></div>
-      <ul><li>소싱 · KREAM / POIZON 동시 분석</li><li>쇼핑몰 재고 조회 · 재입고 추적</li><li>나이키 · 무신사 주문 불러오기</li><li class="no">KREAM 입찰 · 자동 입찰 · 보관 · 발송 · 정산</li><li class="no">재고관리 · 장부 · 부가세</li></ul>
+      <div class="price" data-plan="pro">149,000원<small>/ 30일</small></div><div class="per" data-per="pro"></div>
+      <ul><li>소싱 · KREAM / POIZON 동시 분석</li><li>쇼핑몰 재고 조회 · 재입고 추적</li><li>나이키 · 무신사 주문 불러오기</li><li class="no">KREAM 입찰 · 자동 입찰 · 보관 · 발송 · 정산</li><li class="no">POIZON 판매 등록 · 공매도 자동 내림</li><li class="no">재고관리 · 장부 · 부가세</li><li class="no">휴대폰 현장 스캔 앱</li></ul>
       <a class="btn ghost" href="../download/">내려받고 시작하기</a>
     </div>
   </div>
@@ -50,12 +50,14 @@
 
 <section><div class="in">
   <h2>플랜별 기능</h2>
-  <div class="tbl"><table>
+  <div class="tbl" data-rv><table>
     <thead><tr><th>기능</th><th>Basic</th><th>VIP</th><th>PRO</th></tr></thead>
     <tbody>
       <tr><td>나이키 · 무신사 주문 내역 관리</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
       <tr><td>KREAM 기능 전부 (입찰 · 자동 입찰 · 보관 · 매크로 · 발송 · 정산)</td><td class="yes">✓</td><td class="yes">✓</td><td class="dash">–</td></tr>
+      <tr><td>POIZON 판매 등록 · 공매도 자동 내림 · 휴가 모드</td><td class="yes">✓</td><td class="yes">✓</td><td class="dash">–</td></tr>
       <tr><td>재고관리 전부 (입출고 · 입고 예정 · 우선 출고 · 반품 · 장부 · 부가세)</td><td class="yes">✓</td><td class="yes">✓</td><td class="dash">–</td></tr>
+      <tr><td>휴대폰 현장 스캔 앱 (바코드 → 사이즈별 수익 판정 → 매입 등록)</td><td class="yes">✓</td><td class="yes">✓</td><td class="dash">–</td></tr>
       <tr><td>KREAM / POIZON 동시 분석</td><td class="dash">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
       <tr><td>소싱 (매입처 세일 수집 · 사이즈별 수익 · 재고 확인)</td><td class="dash">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
       <tr><td>쇼핑몰 26곳 재고 조회 · 가격 · 재입고 추적</td><td class="dash">–</td><td class="yes">✓</td><td class="yes">✓</td></tr>
@@ -71,13 +73,13 @@
     <details open><summary>결제는 어디서 하나요?</summary><p>프로그램을 내려받아 가입한 뒤, 왼쪽 아래 내 이름 › [이용권 · 결제]에서 해요. 토스페이먼츠 결제창으로 카드 · 계좌이체 · 가상계좌를 쓸 수 있어요. 카드는 결제하면 바로, 가상계좌는 입금이 확인되면 이용 기간이 시작돼요.</p></details>
     <details><summary>쓰다가 플랜을 바꿀 수 있나요?</summary><p>더 높은 플랜으로는 언제든 바꿀 수 있어요. 남은 기간은 두 플랜의 30일 가격 비율로 바꿔서 새 플랜 기간에 더해 드려요. 낮은 플랜은 지금 이용권이 끝난 뒤에 살 수 있어요.</p></details>
     <details><summary>환불은 어떻게 되나요?</summary><p>결제 뒤 7일 안에는 쓴 날수만 빼고 돌려 드려요(위약금 없음). 30일 이용권은 7일이 지나면 중도 환불이 없고, 180일 · 365일 이용권은 7일이 지나도 결제 금액에서 쓴 날수 금액과 10%를 빼고 돌려 드려요. 자세한 건 <a href="../refund/">환불 규정</a>을 봐 주세요.</p></details>
-    <details><summary>맥이나 휴대폰에서도 되나요?</summary><p>킥스캔 PC 프로그램은 윈도우 10 이상에서 돌아가요. 휴대폰 현장 앱은 아이폰 · 안드로이드 브라우저에서 홈 화면에 추가해 쓰고, 같은 킥스캔 계정으로 로그인해요. 시세 조회는 켜져 있는 PC 킥스캔이 대신 해요.</p></details>
+    <details><summary>맥이나 휴대폰에서도 되나요?</summary><p>킥스캔 PC 프로그램은 윈도우 10 이상에서 돌아가요. 휴대폰 현장 스캔 앱(Basic · VIP)은 아이폰 · 안드로이드 브라우저에서 홈 화면에 추가해 쓰고, 같은 킥스캔 계정으로 로그인해요. 시세 조회는 켜져 있는 PC 킥스캔이 대신 해요.</p></details>
     <details><summary>컴퓨터 몇 대에서 쓸 수 있나요?</summary><p>한 계정에 등록할 수 있는 PC 수가 정해져 있어요. PC 를 바꿀 때는 프로그램에서 예전 PC 등록을 풀고 새 PC 에서 로그인하면 돼요. 휴대폰은 PC 등록 수에 들어가지 않아요.</p></details>
   </div>
 </div></section>
 
 <section><div class="in">
-  <div class="end">
+  <div class="end" data-rv>
     <h2>내려받고 바로 시작하세요</h2>
     <p>설치 → 가입 → 이용권 결제. 업데이트는 자동이에요.</p>
     <div class="cta"><a class="btn big" href="../download/">킥스캔 내려받기</a></div>
@@ -91,10 +93,11 @@
   <p style="margin:10px 0 0">KREAM · POIZON · 나이키 · 무신사 등은 각 회사의 상표이며, 킥스캔은 이 회사들과 관계가 없는 독립 프로그램입니다.</p>
 </div></div>
 <script src="../site.js"></script>
+<script src="../home.js"></script>
 <script>
 // 가격 식은 앱(buy.js) · 결제 서버(ks-pay)와 같아요: 30일 가격 × 개월 수(365일 = 12개월) × (1 − 기간 할인), 100원 아래 버림
 (function () {
-  var P = { basic: 17900, pro: 34900, vip: 44900 }, D = { 30: 0, 180: 5, 365: 10 };
+  var P = { basic: 99000, pro: 149000, vip: 179000 }, D = { 30: 0, 180: 5, 365: 10 };
   var won = function (n) { return n.toLocaleString('ko-KR') + '원'; };
   var price = function (p, d) { return Math.floor(P[p] * (d >= 365 ? 12 : d / 30) * (1 - D[d] / 100) / 100) * 100; };
   function show(d) {
