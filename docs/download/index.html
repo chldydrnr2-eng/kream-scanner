@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다운로드 — 킥스캔</title>
+<meta name="description" content="킥스캔 윈도우 프로그램 내려받기 · 설치 방법 · 휴대폰 현장 앱.">
+<link rel="icon" href="../m/icons/192.png">
+<link rel="stylesheet" href="../home.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="top"><div class="in">
+  <a class="brand" href="../"><span class="mark">K</span>킥스캔</a>
+  <nav aria-label="메뉴"><a href="../#sourcing">소싱</a><a href="../#selling">판매</a><a href="../#stock">재고 · 장부</a><a href="../#phone">현장 앱</a><a href="../pricing/">요금</a><a href="./" aria-current="page">다운로드</a></nav>
+  <a class="btn sm go" href="../pricing/">요금 보기</a>
+</div></header>
+
+<main id="main">
+<section class="hero"><div class="in">
+  <span class="eyebrow">다운로드</span>
+  <h1 style="font-size:clamp(30px,4.2vw,44px)">킥스캔 PC 프로그램</h1>
+  <p class="lead">윈도우 10 이상에서 돌아가요. 한 번 설치하면 새 판은 프로그램이 알아서 받아요.</p>
+  <div class="cta"><a class="btn big" id="dl" href="https://github.com/chldydrnr2-eng/kream-scanner/releases/download/v3.40.0/KickScan-Setup-3.40.0.exe">윈도우용 내려받기</a></div>
+  <p class="note" id="dlNote">설치 파일 약 112MB · 설치한 뒤 최신 판으로 자동 업데이트돼요</p>
+
+  <div class="dl">
+    <ol class="howto">
+      <li><div><b>설치 파일 실행</b><span>내려받은 <kbd>KickScan-Setup</kbd> 파일을 열어요. 'Windows의 PC 보호' 파란 창이 뜨면 <kbd>추가 정보</kbd> → <kbd>실행</kbd>을 눌러요.</span></div></li>
+      <li><div><b>가입 · 로그인</b><span>처음 켜면 로그인 화면이 나와요. 이메일로 가입한 뒤 로그인해요.</span></div></li>
+      <li><div><b>이용권 결제</b><span>왼쪽 아래 내 이름 › [이용권 · 결제]에서 플랜과 기간을 골라 결제해요. <a href="../pricing/">요금 보기</a></span></div></li>
+      <li><div><b>KREAM 로그인</b><span>킥스캔이 크롬 창을 열어 줘요. 거기서 KREAM 에 한 번 로그인하면 입찰 · 시세 조회를 킥스캔이 해요.</span></div></li>
+    </ol>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="spec">
+        <h3>필요한 것</h3>
+        <dl>
+          <dt>운영체제</dt><dd>윈도우 10 · 11 (64비트)</dd>
+          <dt>브라우저</dt><dd>크롬 — 킥스캔은 크롬에서 KREAM 작업을 해요. 없으면 먼저 설치해 주세요.</dd>
+          <dt>인터넷</dt><dd>소싱 · 입찰 중에는 PC 를 켜 두세요</dd>
+          <dt>맥</dt><dd>PC 프로그램은 윈도우 전용이에요</dd>
+        </dl>
+      </div>
+      <div class="spec">
+        <h3>휴대폰 현장 앱</h3>
+        <p style="margin:0 0 10px;color:var(--sub);font-size:14.5px">설치 없이 휴대폰 브라우저에서 열고 홈 화면에 추가해요. PC 와 같은 킥스캔 계정으로 로그인해요.</p>
+        <dl>
+          <dt>아이폰</dt><dd>사파리로 열기 → 공유 → 홈 화면에 추가</dd>
+          <dt>안드로이드</dt><dd>크롬으로 열기 → ⋮ → 홈 화면에 추가</dd>
+        </dl>
+        <p style="margin:14px 0 0"><a class="btn sm ghost" href="../m/">현장 앱 열기</a></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<div class="bottom"><div class="in">
+  <a class="brand" href="../"><span class="mark">K</span>킥스캔</a>
+  <footer class="biz"></footer>
+  <p style="margin:10px 0 0">KREAM · POIZON · 나이키 · 무신사 등은 각 회사의 상표이며, 킥스캔은 이 회사들과 관계가 없는 독립 프로그램입니다.</p>
+</div></div>
+<script src="../site.js"></script>
+<script>
+// 설치 파일 주소는 업데이트 안내 파일(updates/latest.json)의 installer 를 따라가요 — 못 읽으면 위에 적힌 주소 그대로
+fetch('https://raw.githubusercontent.com/chldydrnr2-eng/kream-scanner/main/updates/latest.json', { cache: 'no-store' })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (j) { var u = j && j.installer; if (/^https:\/\/github\.com\/chldydrnr2-eng\/kream-scanner\/releases\/download\/[^\s"'<>]+\.exe$/.test(u || '')) document.getElementById('dl').href = u; })
+  .catch(function () {});
+</script>
+</body>
+</html>
