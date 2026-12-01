@@ -83,10 +83,10 @@
     var tag = +SC.tag || 0, cost = SC.cost !== '' ? +SC.cost : tag ? Math.round(tag * (1 - disc / 100) / 10) * 10 : 0;
     var own = it._id ? lotsOf(it) : [], left = own.filter(function (l) { return +l.left > 0; });
     var J = SC.job, sizes = J && J.status === 'done' ? J.sizes || {} : null, ship = (pcDoc() && pcDoc().fee && pcDoc().fee.ship) || 0;
-    var h = '<div class="box sc-j"><div class="sc-jh"><div><b>' + esc(it.name || it.code) + '</b><div class="c">' + esc(it.code || '') + (H.size ? ' · 스캔 사이즈 <b>' + esc(H.size) + '</b>' : '') + '</div></div>' + (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '') + '</div>';
-    if (H.official) h += '<p class="note">나이키 공식몰 바코드 — 품번 · 사이즈를 공식 정보로 찾았어요</p>';
+    var h = '<div class="box sc-j"><div class="sc-jh"><div><b>' + esc(it.name || it.code) + '</b><div class="c">' + esc(it.code || '') + (H.size ? ' · 스캔 사이즈 <b>' + esc(H.size) + '</b>' + (krSz(H.size) ? '' : ' (미국 표기 — 한국 사이즈를 골라 주세요)') : '') + '</div></div>' + (it.img ? '<img src="' + esc(it.img) + '" alt="">' : '') + '</div>';
+    if (H.official) { var osrc = H.official === true ? '나이키 공식몰' : String(H.official); h += '<p class="note">' + esc(osrc) + ' 바코드 — 품번 · 사이즈를 ' + (/공식몰/.test(osrc) ? '공식 정보로' : '미리 모아 둔 정보로') + ' 찾았어요</p>'; }
     if (H.shared) h += '<p class="note">공유 바코드 — 킥스캔 사용자 ' + H.shared + '명이 확인한 품번 · 사이즈예요</p>';
-    if (H.bc && !H.learned && !H.shared && !H.official && (!findBarcode(H.bc) || H.src === 'ocr')) { var lz = String(SC.size || H.size || ''); h += '<div class="box sc-learn"><b>바코드 ' + esc(H.bc) + '</b><span class="sub"> = ' + esc(String(it.code || '').split('/')[0]) + ' · ' + (lz ? esc(lz) : '사이즈를 골라 주세요') + '</span><button type="button" class="ghost wide" data-sc="learn"' + (lz ? '' : ' disabled') + '>이 바코드 기억하기</button></div>'; }
+    if (H.bc && !H.learned && !H.shared && !H.official && (!findBarcode(H.bc) || H.src === 'ocr')) { var lz = String(SC.size || krSz(H.size) || ''); h += '<div class="box sc-learn"><b>바코드 ' + esc(H.bc) + '</b><span class="sub"> = ' + esc(String(it.code || '').split('/')[0]) + ' · ' + (lz ? esc(lz) : '사이즈를 골라 주세요') + '</span><button type="button" class="ghost wide" data-sc="learn"' + (lz ? '' : ' disabled') + '>이 바코드 기억하기</button></div>'; }
     if (left.length) h += '<p class="banner">이미 보유 중 — ' + left.map(function (l) { return esc(l.size) + ' ' + l.left + '개'; }).join(' · ') + '</p>';
     h += '<div class="sc-calc"><label>태그가<input type="number" inputmode="numeric" data-sc-k="tag" value="' + esc(SC.tag) + '" placeholder="원"></label><span>× (1 − ' + disc + '%)</span><label>매입가<input type="number" inputmode="numeric" data-sc-k="cost" value="' + (cost || '') + '" placeholder="원"></label></div>';
     if (!J) h += '<button type="button" class="ghost wide" data-sc="quote">KREAM 시세 조회 (PC 가 조회해요)</button>';
@@ -102,7 +102,7 @@
     if (own.length) h += '<p class="note">내 매입 기록: ' + own.slice(0, 3).map(function (l) { return esc(l.date) + ' ' + esc(l.size) + ' ' + won(l.cost); }).join(' · ') + '</p>';
     // 매입 등록
     var szs = sizes ? Object.keys(sizes) : (it.sizes || []);
-    h += '<div class="sc-buy"><b>매입 등록</b><div class="sc-calc"><label>사이즈<input list="scSizes" data-sc-k="size" value="' + esc(SC.size || H.size || '') + '" placeholder="예: 270"></label><datalist id="scSizes">' + szs.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('') + '</datalist><label>수량<input type="number" inputmode="numeric" min="1" data-sc-k="qty" value="' + (SC.qty || 1) + '"></label></div>' +
+    h += '<div class="sc-buy"><b>매입 등록</b><div class="sc-calc"><label>사이즈<input list="scSizes" data-sc-k="size" value="' + esc(SC.size || krSz(H.size) || '') + '" placeholder="예: 270"></label><datalist id="scSizes">' + szs.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('') + '</datalist><label>수량<input type="number" inputmode="numeric" min="1" data-sc-k="qty" value="' + (SC.qty || 1) + '"></label></div>' +
       '<select data-sc-k="pay"><option value="">결제 카드 (선택)</option>' + Object.keys(DOC.pay).map(function (k) { var p = DOC.pay[k]; return '<option value="' + esc(p._id) + '"' + (SC.payId === p._id ? ' selected' : '') + '>' + esc(p.name + (p.issuer ? ' (' + p.issuer + ')' : '') + (p.last4 ? ' ' + p.last4 : '')) + '</option>'; }).join('') + '</select>' +
       '<button type="button" class="primary wide" data-sc="buy">' + (cost ? won(cost) + ' × ' + (SC.qty || 1) + '개 매입 등록' : '매입가를 넣어 주세요') + '</button><button type="button" class="ghost wide" data-sc="short">공매도 — 사기 전에 KREAM 에 이 사이즈 판매 입찰 걸기</button><p class="note">반품 기한은 PC 가 매장 · 브랜드로 자동으로 잡아요 (나이키 · 조던 13일, 아디다스 15일, 그 밖 14일).</p></div>';
     return h + '</div>';
@@ -124,23 +124,51 @@
   }
   // ---------- 공유 바코드 (서버 ks_bc_get / ks_bc_put · 킥스캔 사용자 모두가 같이 써요) ----------
   var NEW_BC_MSG = '처음 보는 바코드예요 — [태그 사진으로 품번 읽기]를 누르거나 품번을 넣어 찾아 주세요. 한 번 기억하면 다음부터(다른 킥스캔 사용자도) 바로 찾아요';
-  // 공식 바코드 조각 파일(../bc/n/<3자리>.json — 나이키 공식몰 카탈로그에서 만든 것): { n: [상품명…], b: { 14자리: [품번, 사이즈, 이름 번호] } }
+  // 미리 모은 바코드 조각 파일(../bc/n/<3자리>.json — 나이키 · 아디다스 등 공식몰 + 포이즌 상품 정보): { n: [상품명…], g: [[브랜드, 출처]…], b: { 14자리: [품번, 사이즈, 이름 번호, 출처 번호] } }
+  // BCV = 조각을 다시 만들 때마다 올리는 번호(폰에 남은 옛 조각 대신 새 조각을 받게)
+  var BCV = '1201';
+  // 한국 사이즈(mm 세 자리 · 옷 S/M/L…)만 매입 사이즈 칸에 자동으로 — 미국 판매점 자료의 «US 9» 같은 표기는 손님이 고르게
+  function krSz(v) { v = String(v || '').trim(); return /^\d{3}$|^(XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|F|FREE|ONE|OS)$/i.test(v) ? v : ''; }
   var BCF = {};
   function bcStatic(k) {
     var s = k.slice(-4, -1);
-    if (!BCF[s]) BCF[s] = fetch('../bc/n/' + s + '.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    return BCF[s].then(function (j) { var x = j && j.b && j.b[k]; return x ? { code: x[0], size: x[1], name: (j.n || [])[x[2]] || '', brand: '나이키', votes: 0, official: true } : null; });
+    if (!BCF[s]) BCF[s] = fetch('../bc/n/' + s + '.json?v=' + BCV, { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return BCF[s].then(function (j) { var x = j && j.b && j.b[k]; if (!x) return null; var g = (j.g || [])[x[3]] || ['나이키', '나이키 공식몰']; return { code: x[0], size: x[1], name: (j.n || [])[x[2]] || '', brand: g[0] || '', votes: 0, official: g[1] || '공식몰' }; });
   }
   function bcShared(q) {
     var k = bcKey(q);
     return bcStatic(k).then(function (hit) { return hit ? [hit] : rpc('ks_bc_get', { p_barcodes: [k] }); }).then(function (rows) {
       if (SC.newBc !== q) return;
       var r = rows && rows[0];
-      if (!r || !r.code) { SC.msg = NEW_BC_MSG; return K.render(); }
+      if (!r || !r.code) return bcMiss(q);
       var it = itemByCode(r.code) || { code: r.code, name: r.name || r.code, brand: r.brand || '' };
       DOC.barcode['bc' + q] = { _id: 'bc' + q, barcode: q, code: r.code, name: r.name || '', size: r.size || '', shared: true };
-      SC.hit = { it: it, size: r.size || '', bc: q, shared: r.official ? 0 : (+r.votes || 1), official: !!r.official }; SC.newBc = ''; SC.msg = ''; K.render(); scQuote();
-    }).catch(function () { if (SC.newBc === q) { SC.msg = NEW_BC_MSG; K.render(); } });
+      SC.hit = { it: it, size: r.size || '', bc: q, shared: r.official ? 0 : (+r.votes || 1), official: r.official || false }; SC.newBc = ''; SC.msg = ''; K.render(); scQuote();
+    }).catch(function () { if (SC.newBc === q) bcMiss(q); });
+  }
+  // 12/1 사장님 «테스트 상품 바코드를 찍었는데 처음 보는 바코드라고 떠» — 바코드 표에 없으면 버튼 없이, 바코드를 읽은 그 화면에서
+  // 택 · 박스 라벨의 품번(바코드 옆에 찍혀 있어요)을 바로 읽어 KREAM 시세를 조회해요. 매입 등록하거나 [기억하기]를 누르면 공유 바코드로 남아 다음부터(다른 사용자도) 바로 찾아요
+  function bcMiss(q) {
+    var F = SC.bcFrame; SC.bcFrame = null;
+    if (!F || F.q !== q || !F.cv) { SC.msg = NEW_BC_MSG; return K.render(); }
+    SC.msg = '처음 보는 바코드예요 — 같은 화면에서 택의 품번을 읽는 중이에요…'; SC.ocr = { busy: true }; K.render();
+    var t0 = Date.now();
+    ocrWorker().then(function (w) { return w.recognize(F.cv); }).then(function (r) {
+      if (SC.newBc !== q) return;
+      var P = tagParse((r && r.data && r.data.text) || '');
+      if (!P.codes.length) { SC.ocr = { err: '택의 품번도 못 읽었어요 — 품번 · 사이즈가 보이게 [태그 사진으로 품번 읽기]로 한 번 더 찍거나 품번을 넣어 주세요' }; SC.msg = ''; return K.render(); }
+      var code = P.codes[0], it = itemByCode(code) || { code: code, name: code };
+      SC.hit = { it: it, size: P.size || '', bc: q, src: 'ocr' }; if (P.size) SC.size = P.size;
+      SC.ocr = P.codes.length > 1 ? { codes: P.codes.slice(1), size: P.size, ms: Date.now() - t0, alt: true } : null;
+      SC.msg = '처음 보는 바코드라 택에서 품번 ' + code + ' 을(를) 읽어 찾았어요 — 맞으면 사이즈를 고르고 매입 등록 · [기억하기]를 누르면 다음부터 바로 찾아요';
+      K.render(); scQuote();
+    }).catch(function () { if (SC.newBc === q) { SC.ocr = null; SC.msg = NEW_BC_MSG; K.render(); } });
+  }
+  function camGrab(v) {
+    var c = document.createElement('canvas'), w = v.videoWidth, h = v.videoHeight; if (!w || !h) return null;
+    var k = Math.min(1, 1600 / w); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    var x = c.getContext('2d'); x.filter = 'grayscale(1) contrast(1.5)'; x.drawImage(v, 0, 0, c.width, c.height);
+    return c;
   }
   function bcVote(bc, it, size, src) {
     if (!bc || !it || !it.code || !size) return;
@@ -220,7 +248,7 @@
     var O = SC.ocr, h = '<div class="sc-bar"><button type="button" class="' + (SC.newBc ? 'primary' : 'ghost') + ' wide" data-sc="ocr"' + (O && O.busy ? ' disabled' : '') + '>' + (O && O.busy ? '태그 글자 읽는 중…' : '태그 사진으로 품번 읽기') + '</button><input type="file" id="scTagFile" accept="image/*" capture="environment" hidden></div>';
     if (O && O.busy) h += '<p class="note">처음 한 번은 글자 인식 도구를 받느라 조금 걸려요</p>';
     if (O && O.err) h += '<p class="banner">' + esc(O.err) + '</p>';
-    if (O && O.codes && O.codes.length) h += '<div class="box"><b>태그에서 읽은 품번</b> <span class="sub">눌러서 고르세요' + (O.size ? ' · 사이즈 ' + esc(O.size) : '') + '</span><div class="sc-chips">' +
+    if (O && O.codes && O.codes.length) h += '<div class="box"><b>' + (O.alt ? '다른 품번이면 고르세요' : '태그에서 읽은 품번') + '</b> <span class="sub">눌러서 고르세요' + (O.size ? ' · 사이즈 ' + esc(O.size) : '') + '</span><div class="sc-chips">' +
       O.codes.map(function (c) { var it = itemByCode(c); return '<button type="button" class="chip' + (it ? ' on' : '') + '" data-sc="ocrPick" data-v="' + esc(c) + '">' + esc(c) + (it ? ' · 내 상품' : '') + '</button>'; }).join('') + '</div></div>';
     return h;
   }
@@ -248,7 +276,7 @@
   }
   function scBuy() {
     var H = SC.hit, it = H.it, D = day(), disc = D ? +D.disc || 0 : 0, tag = +SC.tag || 0;
-    var cost = SC.cost !== '' ? +SC.cost : tag ? Math.round(tag * (1 - disc / 100) / 10) * 10 : 0, size = String(SC.size || H.size || '').trim(), qty = Math.max(1, +SC.qty || 1);
+    var cost = SC.cost !== '' ? +SC.cost : tag ? Math.round(tag * (1 - disc / 100) / 10) * 10 : 0, size = String(SC.size || krSz(H.size) || '').trim(), qty = Math.max(1, +SC.qty || 1);
     if (!size) { SC.msg = '사이즈를 골라 주세요'; return K.render(); }
     if (!(cost > 0)) { SC.msg = '매입가(또는 태그가)를 넣어 주세요'; return K.render(); }
     var id = 'b' + uid(), docs = [{ kind: 'phone_buy', id: id, data: { code: String(it.code || '').split('/')[0], name: it.name || '', brand: it.brand || '', size: size, qty: qty, cost: cost, tag: tag || null, disc: disc, date: today(), store: D ? D.store : '', storeId: D ? D.storeId : '', payId: SC.payId || '', barcode: H.bc || '', at: Date.now() } }];
@@ -292,13 +320,13 @@
   function camStart() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { SC.cam = false; SC.msg = '이 브라우저는 카메라를 쓸 수 없어요 — 바코드 숫자나 품번을 아래 칸에 넣어 주세요'; return K.render(); }
     var det = null;
-    camDetector().then(function (d) { det = d; return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }); }, function (e) { throw Object.assign(e, { noDet: true }); }).then(function (s) {
+    camDetector().then(function (d) { det = d; return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }); }, function (e) { throw Object.assign(e, { noDet: true }); }).then(function (s) {
       SC.stream = s; var v = $('#scVideo'); if (!v) return camStop(); v.srcObject = s; v.play();
       var t0 = Date.now(), tries = 0;
       var tick = function () {
         if (!SC.cam || !SC.stream) return;
         if (!SC.camOcrBusy && tries < 3 && Date.now() - t0 > 8000 * (tries + 1)) { tries++; camOcr(v); }
-        det.detect(v).then(function (L) { if (L && L.length) { var c = L[0].rawValue; try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} camStop(); scFind(c); } else setTimeout(tick, 250); }).catch(function () { setTimeout(tick, 400); });
+        det.detect(v).then(function (L) { if (L && L.length) { var c = L[0].rawValue; SC.bcFrame = { q: String(c || '').trim(), cv: camGrab(v) }; try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} camStop(); scFind(c); } else setTimeout(tick, 250); }).catch(function () { setTimeout(tick, 400); });
       };
       tick();
     }).catch(function (e) { SC.cam = false; SC.msg = e && e.noDet ? e.message + ' — 바코드 숫자나 품번을 아래 칸에 넣어 주세요' : '카메라를 쓸 수 없어요 — 브라우저 설정에서 카메라 권한을 허용해 주세요'; K.render(); });
@@ -447,7 +475,7 @@
     if (a === 'mkt') { UI.tab = 'mkt'; return K.render(); }
     if (a === 'shortBuy') { UI.tab = 'scan'; K.render(); scFind(b.dataset.v); SC.size = b.dataset.sz; return K.render(); }
     if (a === 'short') {
-      var H = SC.hit, J = SC.job, size = String(SC.size || (H && H.size) || '').trim();
+      var H = SC.hit, J = SC.job, size = String(SC.size || (H && krSz(H.size)) || '').trim();
       var ask = J && J.sizes && J.sizes[size] ? J.sizes[size].ask : null;
       var price = +prompt('공매도 판매가 (원) — ' + size + ' KREAM 최저 판매가 ' + (ask ? won(ask) : '모름'), ask || '');
       if (!size || !(price >= 1000)) { SC.msg = '사이즈와 판매가를 넣어 주세요'; return K.render(); }
