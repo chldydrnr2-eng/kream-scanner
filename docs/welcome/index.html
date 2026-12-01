@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>킥스캔 가입 완료</title><link rel="stylesheet" href="../site.css"></head>
+<body><div class="wrap center"><div>
+<div class="card">
+  <div class="icon" id="ico">✓</div>
+  <h1 style="margin:0;font-size:19px" id="t">가입이 끝났어요</h1>
+  <p class="sub" id="d">이메일 인증이 끝났어요. 킥스캔으로 돌아가 가입한 이메일과 비밀번호로 로그인해 주세요.</p>
+  <p class="sub" id="d2">로그인한 뒤 '이용권 구매'에서 플랜을 고르면 바로 쓸 수 있어요. 이 창은 닫아도 돼요.</p>
+</div>
+<footer class="biz"></footer>
+</div></div>
+<script src="../site.js"></script>
+<script>
+// Supabase 가입 확인 메일 링크가 보내는 곳: …/welcome/#access_token=…&type=signup  (실패하면 #error=…&error_code=otp_expired)
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  var code = h.get('error_code') || q.get('error_code') || '', err = h.get('error_description') || h.get('error') || q.get('error_description') || '';
+  try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // 토큰이 주소창에 남지 않게
+  if (code || err) {
+    $('ico').className = 'icon bad'; $('ico').textContent = '!'; $('t').textContent = '인증 링크를 쓸 수 없어요';
+    $('d').textContent = /expired/i.test(code + err) ? '링크가 만료됐거나 이미 쓴 링크예요. 이미 인증했다면 킥스캔에서 바로 로그인해 보세요.' : '링크가 올바르지 않아요. 이미 인증했다면 킥스캔에서 바로 로그인해 보세요.';
+    $('d2').textContent = '로그인이 안 되면 킥스캔에서 같은 이메일로 다시 가입하면 확인 메일을 새로 보내요.';
+  }
+})();
+</script></body></html>

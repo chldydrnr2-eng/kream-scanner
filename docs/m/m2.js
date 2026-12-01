@@ -470,7 +470,7 @@
     var D = day(), ob = outbox().length;
     return '<div class="box"><dl class="kv"><dt>계정</dt><dd>' + esc(K.email()) + '</dd><dt>오늘 매장</dt><dd>' + (D ? esc(D.store) + ' · 할인 ' + (+D.disc || 0) + '%' : '안 고름') + '</dd><dt>PC 킥스캔</dt><dd>' + (pcOn() ? '켜져 있어요' : pcDoc() && pcDoc().at ? K.ago(pcDoc().at) + ' 마지막 신호' : '아직 신호 없음') + '</dd><dt>서버</dt><dd>' + (DOC_OK === true ? '연결됨' : esc(DOC_ERR || '확인 중')) + '</dd>' + (ob ? '<dt>올리기 대기</dt><dd>' + ob + '건 (연결되면 올려요)</dd>' : '') + '</dl></div>' +
       '<div class="box"><button type="button" class="ghost wide" data-sc="run">PC 에서 상품 소싱 실행</button>' + (SC.runMsg ? '<p class="note">' + esc(SC.runMsg) + '</p>' : '') + '<button type="button" class="ghost wide" data-sc="dayEdit2">오늘 매장 · 할인율 바꾸기</button><button type="button" class="ghost wide" data-sc="mkt">시세 · 찾기 보기 (PC 요약)</button></div>' +
-      '<div class="box"><p class="note"><b>앱처럼 쓰기</b> — 안드로이드 크롬: 메뉴 › 홈 화면에 추가 · 아이폰 사파리: 공유 › 홈 화면에 추가. 카메라 바코드 인식은 안드로이드 크롬에서 돼요(아이폰은 바코드 숫자를 입력해요).</p><p class="note">알림(반품 기한 · 수익 알림)은 지금은 PC 킥스캔 알림 종으로 와요 — 폰 푸시 알림은 준비 중이에요.</p></div>';
+      '<div class="box"><p class="note"><b>앱처럼 쓰기</b> — 안드로이드 크롬: 메뉴 › 홈 화면에 추가 · 아이폰 사파리: 공유 › 홈 화면에 추가. 카메라 바코드 인식은 아이폰 · 안드로이드 둘 다 돼요.</p><p class="note">수익 상품 · 발매 알림은 살 것 · 발매 탭의 [알림 켜기]로 이 폰에서 받아요(아이폰은 홈 화면에 추가한 킥스캔에서 · iOS 16.4 이상). 반품 기한 알림은 PC 킥스캔 알림 종으로 와요.</p></div>';
   }
   K.VIEWS._stockOld = K.vStockOld;
   K.VIEWS.scan = vScan;

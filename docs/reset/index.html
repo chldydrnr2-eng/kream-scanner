@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>킥스캔 비밀번호 재설정</title><link rel="stylesheet" href="../site.css"></head>
+<body><div class="wrap center"><div>
+<div class="card" id="box">
+  <div class="icon wait" id="ico">?</div>
+  <h1 style="margin:0;font-size:19px" id="t">새 비밀번호 정하기</h1>
+  <p class="sub" id="d">킥스캔에서 쓸 새 비밀번호를 넣어 주세요.</p>
+  <form class="form" id="f" hidden>
+    <label>새 비밀번호<input type="password" id="pw" autocomplete="new-password" minlength="8" placeholder="8자 이상"></label>
+    <label>새 비밀번호 확인<input type="password" id="pw2" autocomplete="new-password" placeholder="한 번 더 입력"></label>
+    <button class="btn" id="go" type="submit">비밀번호 바꾸기</button>
+    <p class="msg bad" id="m" role="alert"></p>
+  </form>
+</div>
+<footer class="biz"></footer>
+</div></div>
+<script src="../site.js"></script>
+<script>
+// Supabase 가 메일 링크로 보내는 주소: …/reset/?k=<공개 키>#access_token=…&type=recovery
+// 받은 토큰으로 PUT /auth/v1/user { password } 를 불러 새 비밀번호를 정해요. 서버 주소는 토큰 안의 iss 에서 읽어요.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  var tok = h.get('access_token') || '', type = h.get('type') || '', err = h.get('error_description') || h.get('error') || q.get('error_description') || '';
+  var errCode = h.get('error_code') || q.get('error_code') || '';
+  try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // 토큰이 주소창 · 기록에 남지 않게
+  var done = function (ok, t, d) { $('f').hidden = true; $('ico').className = 'icon' + (ok ? '' : ' bad'); $('ico').textContent = ok ? '✓' : '!'; $('t').textContent = t; $('d').textContent = d; };
+  if (err || errCode) return done(false, '링크를 쓸 수 없어요', /expired|otp_expired/i.test(errCode + err) ? '링크가 만료됐거나 이미 쓴 링크예요. 킥스캔 로그인 화면에서 \'비밀번호 찾기\'를 다시 눌러 새 메일을 받아 주세요.' : '링크가 올바르지 않아요. 킥스캔 로그인 화면에서 \'비밀번호 찾기\'를 다시 눌러 주세요.');
+  if (!tok || (type && type !== 'recovery')) return done(false, '링크를 쓸 수 없어요', '비밀번호 재설정 메일의 링크로 들어와 주세요. 킥스캔 로그인 화면에서 \'비밀번호 찾기\'를 누르면 메일이 가요.');
+  var iss = ''; try { var p = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); iss = JSON.parse(decodeURIComponent(escape(atob(p + '==='.slice((p.length + 3) % 4))))).iss || ''; } catch (e) {}
+  var base = String(iss).replace(/\/auth\/v1\/?$/, '');
+  if (!/^https:\/\/[^/]+$/.test(base) && !/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) return done(false, '링크를 쓸 수 없어요', '링크가 올바르지 않아요. 킥스캔 로그인 화면에서 \'비밀번호 찾기\'를 다시 눌러 주세요.');
+  $('f').hidden = false; $('ico').textContent = '🔑';
+  setTimeout(function () { try { $('pw').focus(); } catch (e) {} }, 50);
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault(); var pw = $('pw').value, pw2 = $('pw2').value; $('m').textContent = '';
+    if (pw.length < 8) { $('m').textContent = '비밀번호는 8자 이상으로 해 주세요'; return; }
+    if (pw !== pw2) { $('m').textContent = '비밀번호가 서로 달라요'; return; }
+    $('go').disabled = true; $('go').textContent = '바꾸는 중…';
+    KS_SITE.ready.then(function (S) {
+      var key = (S.supa && S.supa.anon) || q.get('k') || '';
+      // 12/2 점검: 새 비밀번호는 킥스캔 서버(shop.json supa.url)로만 보내요 — 링크 토큰 안의 주소(iss)는 서명 확인 없이 믿지 않아요(가짜 링크로 비밀번호를 빼 가지 못하게)
+      var sb = String((S.supa && S.supa.url) || '').replace(/\/+$/, '');
+      if (!key || !sb || base !== sb) throw new Error('nokey');
+      return fetch(base + '/auth/v1/user', { method: 'PUT', headers: { apikey: key, authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ password: pw }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); });
+    }).then(function (x) {
+      if (x.r.ok) return done(true, '비밀번호를 바꿨어요', '킥스캔으로 돌아가 새 비밀번호로 로그인해 주세요. 이 창은 닫아도 돼요.');
+      var c = (x.j && (x.j.error_code || x.j.code)) || '', msg = String((x.j && (x.j.msg || x.j.message || x.j.error_description)) || '');
+      $('m').textContent = c === 'same_password' || /different from the old/i.test(msg) ? '지금 비밀번호와 다른 비밀번호로 정해 주세요'
+        : c === 'weak_password' || /weak|at least/i.test(msg) ? '비밀번호가 너무 쉬워요. 영문과 숫자를 섞어 8자 이상으로 해 주세요'
+        : x.r.status === 401 || x.r.status === 403 ? '링크가 만료됐어요. 킥스캔에서 \'비밀번호 찾기\'를 다시 눌러 주세요'
+        : '비밀번호를 바꾸지 못했어요. 잠시 뒤에 다시 해 주세요';
+      $('go').disabled = false; $('go').textContent = '비밀번호 바꾸기';
+    }).catch(function (e) {
+      $('m').textContent = e && e.message === 'nokey' ? '이 링크로는 바꿀 수 없어요. 킥스캔 로그인 화면에서 \'비밀번호 찾기\'를 다시 눌러 새 메일의 링크로 들어와 주세요' : '인터넷 연결을 확인해 주세요';
+      $('go').disabled = false; $('go').textContent = '비밀번호 바꾸기';
+    });
+  });
+})();
+</script></body></html>

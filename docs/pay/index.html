@@ -12,12 +12,17 @@ h1{margin:0;font-size:19px}.head p{margin:0;font-size:12.5px;color:var(--sub)}
 button{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(180deg,#6a6cff,#4b4ef0);cursor:pointer}button:disabled{opacity:.5;cursor:wait}
 .pm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:14px}.pm-h{margin:14px 14px 0;font-size:12.5px;font-weight:800;color:var(--sub)}.pm-h+.pm{padding-top:8px}.ep{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900}.pm label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:700;cursor:pointer}.pm label:has(input:checked){border-color:var(--brand);background:#f0f0ff}.pm small{display:block;font-weight:500;color:var(--sub);font-size:12px}.note{padding:0 14px 14px;font-size:12.5px;color:var(--sub)}
 .msg{margin-top:10px;font-size:13px;color:#b4371f;text-align:center;min-height:1em}
+.cr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 14px 14px;font-size:13px}.cr>b{font-size:12.5px;color:var(--sub)}.cr label{display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer}.cr[hidden]{display:none}
+footer.biz{margin-top:22px;font-size:12px;color:var(--sub);line-height:1.7}footer.biz p{margin:0;display:flex;flex-wrap:wrap;gap:0 12px}footer.biz a{color:var(--sub)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--panel:#141821;--ink:#e8eaf3;--sub:#9aa1b8;--line:#262b38}.pm label:has(input:checked){background:#1b2140}}
 </style></head><body><div class="wrap">
 <div class="head"><div class="logo">KS</div><div><h1>킥스캔 이용권 결제</h1><p>결제가 끝나면 킥스캔이 자동으로 이용권을 반영해요.</p></div></div>
 <dl class="sum"><dt>상품</dt><dd id="name">-</dd><dt>결제 금액</dt><dd class="amt" id="amt">-</dd></dl>
 <div class="box"><div id="payment-method"></div><div id="agreement"></div></div>
 <button id="pay" disabled>결제하기</button><p class="msg" id="msg"></p>
+<footer class="biz"></footer>
 </div>
+<script src="../site.js"></script>
 <script>
 (async () => {
   try { if (window.outerWidth < 880) window.resizeTo(900, Math.max(window.outerHeight, 840)); } catch (e) {}   // 토스 결제창이 잘리지 않게 창을 넓혀요
@@ -29,18 +34,25 @@ button{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font-
   // API 개별 연동 키(test_ck_ · live_ck_): 결제수단을 고르면 토스 결제창이 떠요
   if (/^(test|live)_ck_/.test(ck)) {
     try {
+      let cfg = {}; try { cfg = await (await fetch('config.json', { cache: 'no-store' })).json(); } catch (e) {}
+      // 12/2 점검: 킥스캔 토스 키(지문 config.json ckHash)만 받아요 — 남의 토스 키 · 금액을 붙인 가짜 링크로 이 주소에서 결제시키지 못하게
+      if (cfg.ckHash) { const hx = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ck)))).map(b => b.toString(16).padStart(2, '0')).join(''); if (hx !== cfg.ckHash) { $('msg').textContent = '킥스캔 결제 링크가 아니에요. 킥스캔 프로그램에서 다시 결제해 주세요.'; return; } }
       const pay = TossPayments(ck).payment({ customerKey: cust });
       // 간편결제는 바로 그 앱 결제창으로, 나머지는 토스 결제창으로 열어요
       // 간편결제 버튼은 토스와 계약된 것만 보여요 → config.json 의 easyPay 목록 (계약 안 된 수단을 누르면 '지원되지 않는 간편결제 수단' 오류가 나요)
       const ALL_EP = { TOSSPAY: ['토스페이', '#0064ff', '#fff', 't'], KAKAOPAY: ['카카오페이', '#ffe300', '#191919', 'k'], NAVERPAY: ['네이버페이', '#03c75a', '#fff', 'N'], PAYCO: ['페이코', '#ff2b2b', '#fff', 'P'], SAMSUNGPAY: ['삼성페이', '#1428a0', '#fff', 'S'] };
-      let cfg = {}; try { cfg = await (await fetch('config.json', { cache: 'no-store' })).json(); } catch (e) {}
       const EP = (Array.isArray(cfg.easyPay) ? cfg.easyPay : []).filter(k => ALL_EP[k]).map(k => [k, ...ALL_EP[k]]);
       // 일반 결제수단도 계약된 것만 보여요 → config.json 의 methods 목록 (없으면 카드 · 계좌이체 · 가상계좌)
       const ALL_M = { CARD: ['신용 · 체크카드', EP.length ? '카드사 선택' : '카드 · 계약된 간편결제'], TRANSFER: ['계좌이체', '은행 계좌에서 바로'], VIRTUAL_ACCOUNT: ['가상계좌', '입금하면 자동 반영'], MOBILE_PHONE: ['휴대폰', '통신사 소액결제'] };
       const M = (Array.isArray(cfg.methods) && cfg.methods.length ? cfg.methods : ['CARD', 'TRANSFER', 'VIRTUAL_ACCOUNT']).filter(k => ALL_M[k]).map(k => [k, ...ALL_M[k]]);
       const opt = (v, t, sub, i, badge) => `<label><input type="radio" name="pm" value="${v}"${i ? '' : ' checked'}>${badge || ''}<span>${t}<small>${sub}</small></span></label>`;
       $('payment-method').innerHTML = (EP.length ? '<p class="pm-h">간편결제</p><div class="pm">' + EP.map((e, i) => opt('EASY:' + e[0], e[1], '앱으로 바로 결제', i, `<span class="ep" style="background:${e[2]};color:${e[3]}">${e[4]}</span>`)).join('') + '</div>' : '')
-        + '<p class="pm-h">' + (EP.length ? '일반결제' : '결제수단') + '</p><div class="pm">' + M.map((m, i) => opt(m[0], m[1], m[2], EP.length ? 1 : i)).join('') + '</div><p class="note">결제하기를 누르면 토스페이먼츠 결제창이 열려요.</p>';
+        + '<p class="pm-h">' + (EP.length ? '일반결제' : '결제수단') + '</p><div class="pm">' + M.map((m, i) => opt(m[0], m[1], m[2], EP.length ? 1 : i)).join('') + '</div>'
+        + '<div class="cr" id="cr" hidden><b>현금영수증</b><label><input type="radio" name="cr" value="소득공제" checked>소득공제 (개인)</label><label><input type="radio" name="cr" value="지출증빙">지출증빙 (사업자)</label></div>'
+        + '<p class="note">결제하기를 누르면 토스페이먼츠 결제창이 열려요.</p>';
+      // 3.36.6: 계좌이체 · 가상계좌를 고르면 현금영수증 종류(소득공제 · 지출증빙)를 고를 수 있어요
+      const crSync = () => { const v = (document.querySelector('input[name=pm]:checked') || {}).value || ''; $('cr').hidden = !(v === 'TRANSFER' || v === 'VIRTUAL_ACCOUNT'); };
+      $('payment-method').addEventListener('change', crSync); crSync();
       const btn = $('pay'); btn.disabled = false; btn.textContent = amt.toLocaleString('ko-KR') + '원 결제하기';
       btn.onclick = async () => {
         btn.disabled = true; $('msg').textContent = '';
@@ -49,8 +61,9 @@ button{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font-
         const o = { method: easy ? 'CARD' : method, amount: { currency: 'KRW', value: amt }, orderId: oid, orderName: name, successUrl: base + 'success.html', failUrl: base + 'fail.html' };
         if (easy) o.card = { flowMode: 'DIRECT', easyPay: easy, useEscrow: false, useCardPoint: false, useAppCardOnly: false };
         else if (method === 'CARD') o.card = { flowMode: 'DEFAULT', useEscrow: false, useCardPoint: false, useAppCardOnly: false };
-        if (method === 'TRANSFER') o.transfer = { cashReceipt: { type: '소득공제' }, useEscrow: false };
-        if (method === 'VIRTUAL_ACCOUNT') o.virtualAccount = { cashReceipt: { type: '소득공제' }, useEscrow: false, validHours: 24 };
+        const crType = (document.querySelector('input[name=cr]:checked') || {}).value === '지출증빙' ? '지출증빙' : '소득공제';
+        if (method === 'TRANSFER') o.transfer = { cashReceipt: { type: crType }, useEscrow: false };
+        if (method === 'VIRTUAL_ACCOUNT') o.virtualAccount = { cashReceipt: { type: crType }, useEscrow: false, validHours: 24 };
         try { await pay.requestPayment(o); }
         catch (e) { $('msg').textContent = e && e.message ? e.message : '결제를 진행하지 못했어요'; btn.disabled = false; }
       };
