@@ -47,6 +47,17 @@
 
   var pcDoc = function () { return DOC.pc.main || null; };
   var pcOn = function () { var p = pcDoc(); return !!(p && p.at && Date.now() - p.at < 5 * 60e3); };
+  // 12/19 PC 의 KREAM 로그인 상태(PC 가 pc.kream = on · off · ? 로 알려요) — 풀렸거나 조회가 안 됐으면 «없음» 대신 이유를 보여요
+  var kreamOff = function () { var p = pcDoc(); return !!(p && p.kream === 'off'); };
+  function kNone(J) { if (kreamOff()) return '로그인 풀림'; var e = (J && J.kErr) || ''; return !e || /못 찾았/.test(e) ? '없음' : '조회 안 됨'; }
+  // 12/19 공유 바코드 보내기 동의 — '1' 보내요 · '0' 안 보내요 · 비어 있으면 아직 안 정함(정하기 전엔 안 보내요)
+  var shareOk = function () { return LS.get('bcShare') === '1'; };
+  var shareAsk = function () { var v = LS.get('bcShare'); return v !== '1' && v !== '0'; };
+  // 공유 바코드가 틀렸다고 한 후보(바코드 → 품번) — 이 폰에서는 다시 안 보여요
+  function bcBadMap() { try { return JSON.parse(LS.get('bcBad') || '{}') || {}; } catch (e) { return {}; } }
+  function bcBad(q) { return bcBadMap()[bcKey(q)] || ''; }
+  function bcBadClr(q, code) { var M = bcBadMap(), k = bcKey(q); if (k && M[k] && M[k] === ckey(String(code || '').split('/')[0])) { delete M[k]; LS.set('bcBad', JSON.stringify(M)); } }   // 12/19 그 품번이 맞다고 다시 정하면 막은 걸 풀어요
+  function bcBadSet(q, code) { var M = bcBadMap(), k = bcKey(q); if (!k) return; M[k] = ckey(String(code || '').split('/')[0]); var ks = Object.keys(M); if (ks.length > 300) delete M[ks[0]]; LS.set('bcBad', JSON.stringify(M)); }
   function feeOf(p) { var f = (pcDoc() && pcDoc().fee) || { rate: 6, base: 2500, max: 300000 }; if (!p) return 0; return Math.floor(Math.min((p * f.rate / 100 + f.base) * 1.1, f.max) / 10) * 10; }
   function day() { try { var d = JSON.parse(LS.get('day') || 'null'); return d && d.date === today() ? d : null; } catch (e) { return null; } }
   function stores() { return Object.keys(DOC.partner).map(function (k) { return DOC.partner[k]; }).filter(function (p) { return p.kind === 'buy'; }).sort(function (a, b) { return (b.store ? 1 : 0) - (a.store ? 1 : 0) || String(a.name).localeCompare(String(b.name)); }); }
@@ -76,7 +87,7 @@
     if (SC.msg) h += '<p class="banner info">' + esc(SC.msg) + '</p>';
     if (!SC.hit || SC.ocr) h += vOcr();
     if (SC.hit) h += vJudge();
-    return h + '<p class="foot">' + (pcOn() ? 'PC 킥스캔이 켜져 있어요 — 시세 조회 · 매입 반영이 1분 안에 돼요' : 'PC 킥스캔이 꺼져 있으면 시세 조회는 PC 가 켜진 뒤에 돼요. 매입 등록은 지금 해 두면 PC 가 켜질 때 들어가요') + '</p>';
+    return h + '<p class="foot">' + (pcOn() && kreamOff() ? 'PC 킥스캔은 켜져 있지만 KREAM 로그인이 풀려 있어요 — PC 에서 다시 로그인해야 KREAM 시세가 나와요(POIZON 은 그대로)' : pcOn() ? 'PC 킥스캔이 켜져 있어요 — 시세 조회 · 매입 반영이 1분 안에 돼요' : 'PC 킥스캔이 꺼져 있으면 시세 조회는 PC 가 켜진 뒤에 돼요. 매입 등록은 지금 해 두면 PC 가 켜질 때 들어가요') + '</p>';
   }
   function vJudge() {
     var H = SC.hit, it = H.it, D = day(), disc = D ? +D.disc || 0 : 0;
@@ -87,35 +98,41 @@
     if (H.official) { var osrc = H.official === true ? '나이키 공식몰' : String(H.official); h += '<p class="note">' + esc(osrc) + ' 바코드 — 품번 · 사이즈를 ' + (/공식몰/.test(osrc) ? '공식 정보로' : '미리 모아 둔 정보로') + ' 찾았어요</p>'; }
     if (H.shared) h += '<p class="note">공유 바코드 — 킥스캔 사용자 ' + H.shared + '명이 찍어서 모은 품번' + (H.size ? ' · 사이즈' : '') + '예요' + (H.shared < 2 ? ' — 택의 품번과 같은지 한 번 봐 주세요' : '') + '</p>';
     if (H.auto) h += '<p class="note">처음 보는 바코드라 공유 바코드에 자동으로 모았어요 — 다음부터(다른 킥스캔 사용자도) 바로 찾아요' + (H.autoSz ? '' : ' · 사이즈는 매입 등록 · 기억하기 때 같이 남아요') + '</p>';
+    // 12/19 사장님 개발계획 — 후보를 고르기 전엔 손익을 안 보여요(택 글자로 읽은 품번 · 공유 바코드 1명) · 틀린 공유 바코드는 [달라요]로 바로잡아요 · 공유 바코드로 보내기는 동의를 먼저
+    var unsure = (H.src === 'ocr' || H.shared === 1) && !H.ok, code0 = String(it.code || '').split('/')[0];
+    if (unsure) h += '<div class="box sc-learn"><b>품번 ' + esc(code0) + ' 이(가) 택의 품번과 같아요?</b><span class="sub"> ' + (H.src === 'ocr' ? '택 글자를 읽어 찾은 후보예요' : '공유 바코드에 1명만 남긴 품번이에요') + ' — 확인해야 예상 수익을 보여 드려요</span><div class="seg"><button type="button" data-sc="okCode">맞아요</button><button type="button" data-sc="bcWrong">달라요</button></div></div>';
+    else if ((H.shared || H.official) && H.bc) h += '<p class="note">택의 품번과 다르면 <button type="button" class="linkbtn" data-sc="bcWrong">품번이 달라요</button></p>';
+    if (H.askShare && shareAsk()) h += '<div class="box sc-learn"><b>이 바코드를 공유 바코드에 보낼까요?</b><span class="sub"> 바코드 · 품번 · 사이즈만 보내요(매장 · 가격 · 계정은 안 보내요). 보내면 다른 킥스캔 사용자도 이 바코드를 바로 찾아요 · 설정에서 언제든 바꿀 수 있어요</span><div class="seg"><button type="button" data-sc="share" data-v="1">보낼게요</button><button type="button" data-sc="share" data-v="0">안 보낼래요</button></div></div>';
     if (H.bc && !H.learned && !H.official && !(H.auto && H.autoSz) && (H.shared ?!krSz(H.size) : (!findBarcode(H.bc) || H.src === 'ocr'))) { var lz = String(SC.size || krSz(H.size) || ''); h += '<div class="box sc-learn"><b>바코드 ' + esc(H.bc) + '</b><span class="sub"> = ' + esc(String(it.code || '').split('/')[0]) + ' · ' + (lz ? esc(lz) : '사이즈를 골라 주세요') + '</span><button type="button" class="ghost wide" data-sc="learn"' + (lz ? '' : ' disabled') + '>이 바코드 기억하기</button></div>'; }
     if (left.length) h += '<p class="banner">이미 보유 중 — ' + left.map(function (l) { return esc(l.size) + ' ' + l.left + '개'; }).join(' · ') + '</p>';
     h += '<div class="sc-calc"><label>태그가<input type="number" inputmode="numeric" data-sc-k="tag" value="' + esc(SC.tag) + '" placeholder="원"></label><span>× (1 − ' + disc + '%)</span><label>매입가<input type="number" inputmode="numeric" data-sc-k="cost" value="' + (cost || '') + '" placeholder="원"></label></div>';
     if (!J) h += '<button type="button" class="ghost wide" data-sc="quote">KREAM · POIZON 시세 조회 (PC 가 조회해요)</button>';
-    else if (J.status === 'wait') h += '<p class="banner info">' + (pcOn() ? 'PC 킥스캔이 KREAM · POIZON 을 조회하는 중이에요… (보통 5~10초)' : 'PC 의 킥스캔이 꺼져 있어요 — 켜지면 바로 조회해서 여기 보여 드려요') + '</p>';
-    else if (J.status === 'fail') h += '<p class="banner">시세를 못 받았어요: ' + esc(J.why || '') + '</p><button type="button" class="ghost wide" data-sc="quote">다시 조회</button>';
+    else if (J.status === 'wait') h += '<p class="banner info">' + (pcOn() ? 'PC 킥스캔이 KREAM · POIZON 을 조회하는 중이에요… (보통 5~10초)' + (kreamOff() ? ' — PC 의 KREAM 로그인이 풀려 있어 POIZON 만 나올 수 있어요' : '') : 'PC 의 킥스캔이 꺼져 있어요 — 켜지면 바로 조회해서 여기 보여 드려요') + '</p>';
+    else if (J.status === 'fail') h += '<p class="banner">시세를 못 받았어요: ' + esc(J.why || '') + (kreamOff() ? ' (PC 의 KREAM 로그인이 풀려 있어요 — PC 킥스캔에서 다시 로그인해 주세요)' : '') + '</p><button type="button" class="ghost wide" data-sc="quote">다시 조회</button>';
     // 12/2 사장님 «시세를 크림에서만 찾아? 포이즌에서는 못찾아?» — PC 가 POIZON 공식 오픈 API 로 같이 물어 와요(J.pz) · [KREAM | POIZON] 으로 바꿔 보고, 내 사이즈는 어디가 더 남는지 한 줄로
     var PZ = J && J.status === 'done' && J.pz && J.pz.sizes && Object.keys(J.pz.sizes).length ? J.pz.sizes : null;
     if (sizes && !Object.keys(sizes).length) sizes = null;
+    if (J && J.status === 'done' && !sizes) h += kreamOff() ? '<p class="banner">PC 의 KREAM 로그인이 풀려 있어요 — PC 킥스캔에서 KREAM 에 다시 로그인하면 KREAM 시세도 같이 나와요</p>' : J.kErr && !/못 찾았/.test(J.kErr) ? '<p class="banner">KREAM 시세를 못 받았어요: ' + esc(J.kErr) + ' — 잠시 뒤 [다시 조회]를 눌러 주세요</p><button type="button" class="ghost wide" data-sc="quote">다시 조회</button>' : '';
     var mk = SC.mkt === 'p' && PZ ? 'p' : sizes ? 'k' : PZ ? 'p' : 'k', my = String(SC.size || krSz(H.size) || '');
-    var kPf = function (s) { var x = sizes && sizes[s], p = x ? x.ask || x.d14 || 0 : 0; return p && cost ? p - feeOf(p) - ship - cost : null; };
-    var pPf = function (s) { var x = PZ && PZ[s]; return x && x.p && cost ? x.p - (+x.fee || 0) - ship - cost : null; };
+    var kPf = function (s) { if (unsure) return null; var x = sizes && sizes[s], p = x ? x.ask || x.d14 || 0 : 0; return p && cost ? p - feeOf(p) - ship - cost : null; };
+    var pPf = function (s) { if (unsure) return null; var x = PZ && PZ[s]; return x && x.p && cost ? x.p - (+x.fee || 0) - ship - cost : null; };
     if (my && (sizes && sizes[my] || PZ && PZ[my])) {
       var kx = sizes && sizes[my], px = PZ && PZ[my], a = kPf(my), b = pPf(my);
-      h += '<p class="banner info"><b>' + esc(my) + '</b> — KREAM ' + (kx && (kx.ask || kx.d14) ? won(kx.ask || kx.d14) + (a != null ? ' (' + wonS(a) + ')' : '') : '없음') + ' · POIZON ' + (px && px.p ? won(px.p) + (b != null ? ' (' + wonS(b) + ')' : '') : PZ ? '없음' : J.pz && J.pz.wait ? '연결 전' : '–') +
+      h += '<p class="banner info"><b>' + esc(my) + '</b> — KREAM ' + (kx && (kx.ask || kx.d14) ? won(kx.ask || kx.d14) + (a != null ? ' (' + wonS(a) + ')' : '') : sizes ? '없음' : kNone(J)) + ' · POIZON ' + (px && px.p ? won(px.p) + (b != null ? ' (' + wonS(b) + ')' : '') : PZ ? '없음' : J.pz && J.pz.wait ? '연결 전' : '–') +
         (a != null && b != null && a !== b ? ' → <b>' + (b > a ? 'POIZON' : 'KREAM') + '</b> 이 ' + won(Math.abs(b - a)) + ' 더 남아요' : '') + '</p>';
     }
-    if (sizes || PZ) h += '<div class="seg"><button type="button" data-sc="mkt" data-v="k" aria-pressed="' + (mk === 'k') + '"' + (sizes ? '' : ' disabled') + '>KREAM' + (sizes ? '' : ' (없음)') + '</button><button type="button" data-sc="mkt" data-v="p" aria-pressed="' + (mk === 'p') + '"' + (PZ ? '' : ' disabled') + '>POIZON' + (PZ ? '' : J && J.pz && J.pz.wait ? ' (연결 전)' : ' (없음)') + '</button></div>';
+    if (sizes || PZ) h += '<div class="seg"><button type="button" data-sc="mkt" data-v="k" aria-pressed="' + (mk === 'k') + '"' + (sizes ? '' : ' disabled') + '>KREAM' + (sizes ? '' : ' (' + kNone(J) + ')') + '</button><button type="button" data-sc="mkt" data-v="p" aria-pressed="' + (mk === 'p') + '"' + (PZ ? '' : ' disabled') + '>POIZON' + (PZ ? '' : J && J.pz && J.pz.wait ? ' (연결 전)' : ' (없음)') + '</button></div>';
     var srt = function (a, b) { return (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b); }, cls = function (v) { return v == null ? '' : v > 0 ? 'pos' : 'neg'; };
     if (mk === 'k' && sizes) {
       h += '<table class="sc-t"><thead><tr><th>사이즈</th><th>최저 판매가</th><th>즉시 판매</th><th>30일</th><th>예상 수익</th></tr></thead><tbody>' + Object.keys(sizes).sort(srt).map(function (s) {
         var x = sizes[s], pf = kPf(s);
         return '<tr class="' + (my === String(s) ? 'on' : '') + '" data-sc="pick" data-v="' + esc(s) + '"><td><b>' + esc(s) + '</b></td><td>' + esc(x.ask ? won(x.ask) : '–') + '</td><td>' + esc(x.bid ? won(x.bid) : '–') + '</td><td>' + (x.n30 || 0) + '</td><td class="' + cls(pf) + '">' + esc(pf == null ? '–' : wonS(pf)) + '</td></tr>';
-      }).join('') + '</tbody></table><p class="note">예상 수익 = KREAM 최저 판매가 − 수수료 − 발송비 − 매입가 · ' + esc(K.ago(J.at)) + ' 조회</p>';
+      }).join('') + '</tbody></table><p class="note">' + (unsure ? '예상 수익은 위에서 품번을 확인하면 보여요 · ' : '') + '예상 수익 = KREAM 최저 판매가 − 수수료 − 발송비 − 매입가 · ' + esc(K.ago(J.at)) + ' 조회</p>';
     } else if (mk === 'p' && PZ) {
       h += '<table class="sc-t"><thead><tr><th>사이즈</th><th>최저가</th><th>수수료</th><th>30일</th><th>예상 수익</th></tr></thead><tbody>' + Object.keys(PZ).sort(srt).map(function (s) {
         var x = PZ[s], pf = pPf(s);
         return '<tr class="' + (my === String(s) ? 'on' : '') + '" data-sc="pick" data-v="' + esc(s) + '"><td><b>' + esc(s) + '</b></td><td>' + esc(x.p ? won(x.p) : '–') + '</td><td>' + esc(x.fee ? won(x.fee) : '–') + '</td><td>' + (x.n30 == null ? '–' : x.n30) + '</td><td class="' + cls(pf) + '">' + esc(pf == null ? '–' : wonS(pf)) + '</td></tr>';
-      }).join('') + '</tbody></table><p class="note">예상 수익 = POIZON 최저가 − POIZON 수수료(PC 설정) − 발송비 − 매입가 · 30일 = POIZON 전체 판매 수 · ' + esc(K.ago(J.at)) + ' 조회</p>';
+      }).join('') + '</tbody></table><p class="note">' + (unsure ? '예상 수익은 위에서 품번을 확인하면 보여요 · ' : '') + '예상 수익 = POIZON 최저가 − POIZON 수수료(PC 설정) − 발송비 − 매입가 · 30일 = POIZON 전체 판매 수 · ' + esc(K.ago(J.at)) + ' 조회</p>';
     }
     if (J && J.status === 'done' && J.pz && !PZ) h += '<p class="note">' + (J.pz.wait ? 'POIZON 시세는 PC 킥스캔에 POIZON 오픈 API 키를 넣으면 같이 보여요' + (J.pz.why ? ' (' + esc(J.pz.why) + ')' : '') : 'POIZON 에는 이 품번이 없어요') + '</p>';
     if (own.length) h += '<p class="note">내 매입 기록: ' + own.slice(0, 3).map(function (l) { return esc(l.date) + ' ' + esc(l.size) + ' ' + won(l.cost); }).join(' · ') + '</p>';
@@ -142,7 +159,7 @@
     if (SC.hit) scQuote();
   }
   // ---------- 공유 바코드 (서버 ks_bc_get / ks_bc_put · 킥스캔 사용자 모두가 같이 써요) ----------
-  var NEW_BC_MSG = '처음 보는 바코드예요 — [태그 사진으로 품번 읽기]를 누르거나 품번을 넣어 찾아 주세요. 찾으면 이 바코드를 자동으로 모아서 다음부터(다른 킥스캔 사용자도) 바로 찾아요';
+  var NEW_BC_MSG = '처음 보는 바코드예요 — [태그 사진으로 품번 읽기]를 누르거나 품번을 넣어 찾아 주세요. 찾으면 다음부터 이 바코드로 바로 찾아요';
   // 미리 모은 바코드 조각 파일(../bc/n/<3자리>.json — 나이키 · 아디다스 등 공식몰 + 포이즌 상품 정보): { n: [상품명…], g: [[브랜드, 출처]…], b: { 14자리: [품번, 사이즈, 이름 번호, 출처 번호] } }
   // BCV = 조각을 다시 만들 때마다 올리는 번호(폰에 남은 옛 조각 대신 새 조각을 받게)
   var BCV = '1201';
@@ -157,9 +174,10 @@
   function bcShared(q) {
     var k = bcKey(q);
     // 미리 모은 조각에 없으면 공유 바코드를 묻는 동안 택 글자 읽기를 같이 시작해요(공유 바코드에도 없을 때 기다림 줄이기)
-    return bcStatic(k).then(function (hit) { if (hit) return [hit]; var F = SC.bcFrame; if (F && F.q === q && F.cv && !F.p) F.p = ocrWorker().then(function (w) { return w.recognize(F.cv); }); return rpc('ks_bc_get', { p_barcodes: [k] }); }).then(function (rows) {
+    return bcStatic(k).then(function (hit) { if (hit && bcBad(q) !== ckey(hit.code)) return [hit]; var F = SC.bcFrame; if (F && F.q === q && F.cv && !F.p) F.p = ocrWorker().then(function (w) { return w.recognize(F.cv); }); return rpc('ks_bc_get', { p_barcodes: [k] }); }).then(function (rows) {
       if (SC.newBc !== q) return;
       var r = rows && rows[0];
+      if (r && r.code && bcBad(q) === ckey(r.code)) r = null;   // 틀렸다고 한 후보는 건너뛰어요
       if (!r || !r.code) return bcMiss(q);
       var it = itemByCode(r.code) || { code: r.code, name: r.name || r.code, brand: r.brand || '' };
       DOC.barcode['bc' + q] = { _id: 'bc' + q, barcode: q, code: r.code, name: r.name || '', size: r.size || '', shared: true };
@@ -180,7 +198,7 @@
       var code = P.codes[0], it = itemByCode(code) || { code: code, name: code };
       SC.hit = { it: it, size: P.size || '', bc: q, src: 'ocr' }; if (P.size) SC.size = P.size;
       SC.ocr = P.codes.length > 1 ? { codes: P.codes.slice(1), size: P.size, ms: Date.now() - t0, alt: true } : null;
-      SC.msg = '처음 보는 바코드라 택에서 품번 ' + code + ' 을(를) 읽어 찾았어요 — 시세가 나오면 이 바코드를 자동으로 모아 다음부터(다른 사용자도) 바로 찾아요' + (P.codes.length > 1 ? ' · 품번이 다르면 아래 다른 후보를 눌러 주세요' : '');
+      SC.msg = '처음 보는 바코드라 택에서 품번 ' + code + ' 을(를) 읽어 찾았어요 — 택의 품번과 같은지 보고 [맞아요]를 눌러 주세요(누르기 전엔 예상 수익을 안 보여요)' + (P.codes.length > 1 ? ' · 품번이 다르면 아래 다른 후보를 눌러 주세요' : '');
       K.render(); scQuote();
     }).catch(function () { if (SC.newBc === q) { SC.ocr = null; SC.msg = NEW_BC_MSG; K.render(); } });
   }
@@ -191,7 +209,7 @@
     return c;
   }
   function bcVote(bc, it, size, src) {
-    if (!bc || !it || !it.code || !size) return;
+    if (!bc || !it || !it.code || !size || !shareOk()) return;   // 12/19 보내기에 동의한 사람만
     rpc('ks_bc_put', { p_rows: [{ barcode: bcKey(bc), code: String(it.code).split('/')[0], size: String(size), name: it.name || '', brand: it.brand || '', src: src || 'phone' }] }).catch(function () {});
   }
   // 12/1 사장님 «등록이 아니라 그냥 고객이 찍은 바코드가 처음이면 자동으로 서버에 모으면 안되냐» — 처음 보는 바코드를 택 품번 읽기(또는 바로 넣은 품번)로 찾고
@@ -201,6 +219,8 @@
     var H = SC.hit, J = SC.job; if (!H || !H.bc || H.auto || H.learned || H.shared || H.official || !J || J.status !== 'done') return;
     var code = String(H.it.code || '').split('/')[0], S = Object.assign({}, (J.pz && J.pz.sizes) || {}, J.sizes || {});   // KREAM 이나 POIZON 어느 한쪽에서라도 확인되면 if (!code || ckey(J.code) !== ckey(code) || !Object.keys(S).length) return;
     if (findBarcode(H.bc) && H.src !== 'ocr') return;   // 내 자료(PC 에 등록한 바코드)로 찾은 건 PC 가 따로 공유해요
+    if (H.src === 'ocr' && !H.ok) return;   // 12/19 택 글자로 읽은 후보는 사용자가 [맞아요]를 누른 뒤에만(정확도 확인)
+    if (!shareOk()) { if (shareAsk()) H.askShare = true; return; }   // 12/19 보내기 동의를 먼저 물어요
     var sz = krSz(SC.size || H.size); if (sz && !S[sz]) sz = '';
     H.auto = true; H.autoSz = sz;
     rpc('ks_bc_put', { p_rows: [{ barcode: bcKey(H.bc), code: code, size: sz, name: (H.it.name && H.it.name !== code ? H.it.name : J.name) || '', brand: H.it.brand || '', src: H.src === 'ocr' ? 'ocr' : 'phone' }] }).catch(function () { H.auto = false; });
@@ -208,7 +228,7 @@
   function bcLearn(H, size, src) {
     var it = H.it, code = String(it.code || '').split('/')[0];
     if (!H.bc || !code || !size) return false;
-    var d = { barcode: H.bc, code: code, name: it.name || '', size: String(size) };
+    var d = { barcode: H.bc, code: code, name: it.name || '', size: String(size) }; if (!shareOk()) d.noShare = true; bcBadClr(H.bc, code);   // 12/19 안 보내기로 했으면 PC 도 공유 바코드에 안 올려요
     if (!findBarcode(H.bc) || (DOC.barcode['bc' + H.bc] || {}).shared || H.src === 'ocr') { DOC.barcode['bc' + H.bc] = Object.assign({ _id: 'bc' + H.bc }, d); send([{ kind: 'barcode', id: 'bc' + H.bc, data: d }]).catch(function () {}); }
     bcVote(H.bc, it, size, src || H.src); H.size = String(size); H.learned = true; SC.newBc = '';
     return true;
@@ -468,7 +488,7 @@
   // ---------- 설정 ----------
   function vSet() {
     var D = day(), ob = outbox().length;
-    return '<div class="box"><dl class="kv"><dt>계정</dt><dd>' + esc(K.email()) + '</dd><dt>오늘 매장</dt><dd>' + (D ? esc(D.store) + ' · 할인 ' + (+D.disc || 0) + '%' : '안 고름') + '</dd><dt>PC 킥스캔</dt><dd>' + (pcOn() ? '켜져 있어요' : pcDoc() && pcDoc().at ? K.ago(pcDoc().at) + ' 마지막 신호' : '아직 신호 없음') + '</dd><dt>서버</dt><dd>' + (DOC_OK === true ? '연결됨' : esc(DOC_ERR || '확인 중')) + '</dd>' + (ob ? '<dt>올리기 대기</dt><dd>' + ob + '건 (연결되면 올려요)</dd>' : '') + '</dl></div>' +
+    return '<div class="box"><dl class="kv"><dt>계정</dt><dd>' + esc(K.email()) + '</dd><dt>오늘 매장</dt><dd>' + (D ? esc(D.store) + ' · 할인 ' + (+D.disc || 0) + '%' : '안 고름') + '</dd><dt>PC 킥스캔</dt><dd>' + (pcOn() ? '켜져 있어요' : pcDoc() && pcDoc().at ? K.ago(pcDoc().at) + ' 마지막 신호' : '아직 신호 없음') + '</dd>' + (pcDoc() && pcDoc().kream ? '<dt>KREAM 로그인</dt><dd>' + (pcDoc().kream === 'on' ? '돼 있어요 (PC)' : pcDoc().kream === 'off' ? '풀려 있어요 — PC 킥스캔에서 다시 로그인해 주세요' : '확인 전이에요') + '</dd>' : '') + '<dt>공유 바코드 보내기</dt><dd>' + (shareOk() ? '켜짐' : LS.get('bcShare') === '0' ? '꺼짐' : '안 정함 (정하기 전엔 안 보내요)') + ' <button type="button" class="linkbtn" data-sc="share" data-v="' + (shareOk() ? '0' : '1') + '">' + (shareOk() ? '끄기' : '켜기') + '</button></dd>' + '<dt>서버</dt><dd>' + (DOC_OK === true ? '연결됨' : esc(DOC_ERR || '확인 중')) + '</dd>' + (ob ? '<dt>올리기 대기</dt><dd>' + ob + '건 (연결되면 올려요)</dd>' : '') + '</dl></div>' +
       '<div class="box"><button type="button" class="ghost wide" data-sc="run">PC 에서 상품 소싱 실행</button>' + (SC.runMsg ? '<p class="note">' + esc(SC.runMsg) + '</p>' : '') + '<button type="button" class="ghost wide" data-sc="dayEdit2">오늘 매장 · 할인율 바꾸기</button><button type="button" class="ghost wide" data-sc="mkt">시세 · 찾기 보기 (PC 요약)</button></div>' +
       '<div class="box"><p class="note"><b>앱처럼 쓰기</b> — 안드로이드 크롬: 메뉴 › 홈 화면에 추가 · 아이폰 사파리: 공유 › 홈 화면에 추가. 카메라 바코드 인식은 아이폰 · 안드로이드 둘 다 돼요.</p><p class="note">수익 상품 · 발매 알림은 살 것 · 발매 탭의 [알림 켜기]로 이 폰에서 받아요(아이폰은 홈 화면에 추가한 킥스캔에서 · iOS 16.4 이상). 반품 기한 알림은 PC 킥스캔 알림 종으로 와요.</p></div>';
   }
@@ -515,8 +535,17 @@
     if (a === 'pick') { SC.size = b.dataset.v; return K.render(); }
     if (a === 'mkt') { SC.mkt = b.dataset.v === 'p' ? 'p' : 'k'; return K.render(); }
     if (a === 'ocr') { var tf = document.getElementById('scTagFile'); if (tf) { tf.value = ''; tf.click(); } return; }
-    if (a === 'ocrPick') { var O = SC.ocr || {}, bc0 = SC.newBc; scFind(b.dataset.v); if (SC.hit) { SC.hit.src = 'ocr'; if (bc0) SC.hit.bc = bc0; if (O.size) SC.size = O.size; } SC.ocr = null; return K.render(); }
-    if (a === 'learn') { var HL = SC.hit, lz2 = String(SC.size || (HL && HL.size) || ''); if (HL && bcLearn(HL, lz2)) SC.msg = '기억했어요 — 다음부터 바코드 ' + HL.bc + ' 를 찍으면 바로 ' + String(HL.it.code || '').split('/')[0] + ' · ' + lz2 + ' 로 찾아요'; return K.render(); }
+    if (a === 'okCode') { if (SC.hit) { SC.hit.ok = true; bcBadClr(SC.hit.bc, SC.hit.it.code); bcAuto(); } return K.render(); }
+    if (a === 'share') { LS.set('bcShare', b.dataset.v === '1' ? '1' : '0'); if (SC.hit) { SC.hit.askShare = false; if (b.dataset.v === '1') bcAuto(); } return K.render(); }
+    if (a === 'bcWrong') {
+      var HW = SC.hit; if (!HW || !HW.bc) return;
+      bcBadSet(HW.bc, HW.it.code); if ((DOC.barcode['bc' + HW.bc] || {}).shared) delete DOC.barcode['bc' + HW.bc];
+      SC.hit = null; SC.job = null; SC.size = ''; SC.ocr = null; SC.newBc = HW.bc; SC.newBcAt = Date.now();
+      SC.msg = '이 후보(' + String(HW.it.code || '').split('/')[0] + ')는 이 폰에서 다시 안 보여요 — 택의 품번을 위 칸에 넣거나 [태그 사진으로 품번 읽기]로 찾아 주세요. 맞는 품번으로 매입 등록 · 기억하기를 하면 ' + (shareOk() ? '내 표가 공유 바코드에 더해져 바로잡혀요' : '내 자료에 남아요');
+      return K.render();
+    }
+    if (a === 'ocrPick') { var O = SC.ocr || {}, bc0 = SC.newBc; scFind(b.dataset.v); if (SC.hit) { SC.hit.src = 'ocr'; SC.hit.ok = true; if (bc0) SC.hit.bc = bc0; if (O.size) SC.size = O.size; } SC.ocr = null; return K.render(); }
+    if (a === 'learn') { if (SC.hit) SC.hit.ok = true; var HL = SC.hit, lz2 = String(SC.size || (HL && HL.size) || ''); if (HL && bcLearn(HL, lz2)) SC.msg = '기억했어요 — 다음부터 바코드 ' + HL.bc + ' 를 찍으면 바로 ' + String(HL.it.code || '').split('/')[0] + ' · ' + lz2 + ' 로 찾아요'; return K.render(); }
     if (a === 'buy') return scBuy();
     if (a === 'mkt') { UI.tab = 'mkt'; return K.render(); }
     if (a === 'shortBuy') { UI.tab = 'scan'; K.render(); scFind(b.dataset.v); SC.size = b.dataset.sz; return K.render(); }
